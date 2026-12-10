@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa mental do fluxo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a one-glance summary of the office flow, for interns and lawyers
+   IDEA the same survey-map world as the flow page, folded into a mind map around the lawsuit
+   PICTURE the mind map itself: centre node, four phase nodes, every publication a leaf with its agenda
+   COLOUR land white ground, ink, route magenta connectors, four phase fields, purple for the etiqueta
+   TYPE Overpass 800 + Overpass
+   LAYOUT laptop: phases 1-2 left, 3-4 right, centre between, coringa and etiqueta below; phone: a vertical tree */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef2);--mut:light-dark(#4a5a63,#9fb2bc);--line:light-dark(#d5dad3,#25404d);--card:light-dark(#ffffff,#122733);--route:#d6127e;--f1:light-dark(#bfe3ee,#123b4a);--f2:light-dark(#f3e2b8,#3d3418);--f3:light-dark(#d6e8c4,#24391c);--f4:light-dark(#f2cdb6,#43271a);--roxo:#6b3fa0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:800;letter-spacing:-.02em;line-height:1.1;font-size:clamp(28px,4vw,40px);margin:0}
+.band{padding:clamp(20px,3vw,40px) max(3vw,16px)}
+.wrap{max-width:1480px;margin:0 auto}
+.lede{color:var(--mut);margin:8px 0 0;max-width:70ch}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--mut)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.map{position:relative;margin-top:24px}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.5fr);column-gap:44px;row-gap:28px;align-items:center;position:relative}
+.leaves{display:flex;flex-direction:column;gap:6px}
+.lf{border-radius:9px;padding:6px 10px;font-size:13.5px;line-height:1.25;background:var(--card);border:1px solid var(--line);position:relative}
+.lf b{font-weight:800;margin-right:6px;font-variant-numeric:tabular-nums}
+.lf .n{font-weight:800;text-transform:uppercase;font-size:13px}
+.lf .a{display:block;color:var(--mut);font-size:13px;margin-top:1px}
+.ph{border-radius:14px;padding:14px 12px;text-align:center;font-weight:800;font-size:17px;line-height:1.15;border:2px solid var(--ink)}
+.ph small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:4px}
+.p1{background:var(--f1)}.p2{background:var(--f2)}.p3{background:var(--f3)}.p4{background:var(--f4)}
+.lf.p1,.lf.p2,.lf.p3,.lf.p4{border-color:transparent}
+.center{grid-column:3;grid-row:1/3;align-self:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.core{background:var(--ink);color:var(--bg);border-radius:50%;width:clamp(130px,11vw,170px);aspect-ratio:1;display:grid;place-content:center;text-align:center;font-weight:800;font-size:18px;line-height:1.1;padding:12px}
+.core small{display:block;font-weight:400;font-size:13px;opacity:.75;margin-top:6px}
+.specials{grid-column:2/5;grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.sp{border-radius:12px;padding:12px 14px;font-size:14px;border:2px solid var(--route);background:color-mix(in srgb,var(--route) 8%,var(--card))}
+.sp.e{border-color:var(--roxo);background:color-mix(in srgb,var(--roxo) 12%,var(--card))}
+.sp b{display:block;font-weight:800;font-size:15px;text-transform:uppercase;margin-bottom:2px}
+.sp .a{color:var(--mut);font-size:13.5px}
+.l1{grid-column:1;grid-row:1}.h1{grid-column:2;grid-row:1}
+.l2{grid-column:1;grid-row:2}.h2{grid-column:2;grid-row:2}
+.h3{grid-column:4;grid-row:1}.l3{grid-column:5;grid-row:1}
+.h4{grid-column:4;grid-row:2}.l4{grid-column:5;grid-row:2}
+.l1 .lf,.l2 .lf{text-align:right}
+.foot{color:var(--mut);font-size:14px;margin-top:22px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg a{font:600 15px Overpass,sans-serif;color:var(--ink);text-decoration:none;padding:0 18px;min-height:44px;display:flex;align-items:center}
+.seg a[aria-current=page]{background:var(--ink);color:var(--bg)}
+a:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+[hidden]{display:none!important}
+/* sequência */
+.seq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:28px;align-items:start;margin-top:24px}
+.fase{border-radius:14px;padding:16px 18px 6px;margin-bottom:12px}
+.fase>h2{font-size:15px;font-weight:800;margin:0 0 10px;color:var(--mut)}
+.steps{list-style:none;margin:0;padding:0 0 0 30px;position:relative}
+.steps::before{content:"";position:absolute;left:9px;top:8px;bottom:14px;width:5px;border-radius:3px;background:var(--route)}
+.stp{position:relative;padding:0 0 14px}
+.stp::before{content:"";position:absolute;left:-27px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:4px solid var(--route)}
+.stp h3{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+.stp p{margin:2px 0 0;font-size:14.5px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:14px;line-height:1.25}
+.chip b{font-weight:800;margin-right:6px;font-variant-numeric:tabular-nums}
+.end::before{background:var(--route)}
+.side{position:sticky;top:16px;display:grid;gap:10px}
+.side h2{font-size:19px;font-weight:800;margin:0}
+.side .chip{display:block;padding:9px 12px}
+.side .sp{font-size:14px}
+@media(max-width:860px){.seq{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+
+.qq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:14px}
+.qq .chip{font-size:13.5px}
+.chip.cor{border-color:var(--route)}
+.chip.roxo{border-color:var(--roxo)}
+.leg2{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--mut)}
+.leg2 i{display:inline-block;width:22px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+.k-s{background:var(--card);border:1.5px solid var(--ink)}
+.k-q{background:var(--ink)}
+.k-o{background:color-mix(in srgb,var(--route) 14%,var(--card));border:1.5px solid var(--route);border-radius:8px!important}
+.k-g{border:1.5px dashed var(--route)}
+.fx{margin:22px 0 0;border-radius:14px;padding:14px 0 10px}
+.fx figcaption{font-weight:800;font-size:18px;padding:0 16px 8px}
+.sc{overflow-x:auto;padding:0 8px 6px}
+.sc svg{display:block;margin:0 auto;max-width:none}
+.ln{fill:none;stroke:var(--ink);stroke-width:1.6}
+.ah{fill:var(--ink)}
+.nd-s{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.nd-q{fill:var(--ink)}
+.nd-o{fill:color-mix(in srgb,var(--route) 12%,var(--card));stroke:var(--route);stroke-width:1.6}
+.nd-g{fill:var(--bg);stroke:var(--route);stroke-width:1.6;stroke-dasharray:5 4}
+.nd-e{fill:var(--route)}
+.t1{font:800 13px Overpass,system-ui,sans-serif;fill:var(--ink)}
+.t2{font:12px Overpass,system-ui,sans-serif;fill:var(--mut)}
+.tx-q{fill:var(--bg)}
+.tx-g{fill:var(--route)}
+.tx-e,.tx2-e{fill:#fff}
+/* ramificações */
+.fl{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:46px;position:relative;padding:0 0 16px 32px}
+.row::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:5px;background:var(--route)}
+.fase .fl>.row:first-child::before{top:10px}
+.row.fim::before{bottom:auto;height:14px}
+.nd{grid-column:1;position:relative}
+.nd::before{content:"";position:absolute;left:-28px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:4px solid var(--route)}
+.row.fim .nd::before{background:var(--route)}
+.nd h3{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:0;text-transform:uppercase;line-height:1.2}
+.nd p{margin:3px 0 0;font-size:14.5px;color:var(--mut)}
+.dq .q{display:inline-block;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:7px 12px;font-weight:800;font-size:16px;line-height:1.25}
+.dq::before{border-radius:3px;transform:rotate(45deg);background:var(--ink);border-color:var(--ink);top:9px}
+.cont{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:var(--route)}
+.br{grid-column:2;position:relative;align-self:start;background:var(--card);border:1.5px dashed var(--ink);border-radius:12px;padding:10px 12px}
+.br::before{content:"";position:absolute;left:-46px;top:18px;width:44px;border-top:3px solid var(--ink)}
+.br::after{content:"";position:absolute;left:-10px;top:13px;border:6px solid transparent;border-left:8px solid var(--ink)}
+.br .lb{position:absolute;left:-40px;top:-2px;font-size:12px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:4px;padding:0 5px}
+.br .cs{display:flex;flex-direction:column;gap:6px}
+.br .chip{display:block}
+.br .seta{font-size:13px;color:var(--mut);padding-left:12px}
+.br .ret{margin-top:8px;font-size:13.5px;font-weight:800}
+.br .ret span{color:var(--route)}
+.br p{margin:0 0 6px;font-size:14px;color:var(--mut)}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr);padding-left:30px}.br{grid-column:1;margin-top:10px;margin-left:8px}.br::before{left:-14px;top:-10px;width:12px;height:28px;border-top:0;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink)}.br::after{left:-4px;top:12px}.br .lb{position:static;display:inline-block;margin-bottom:6px}}
+@media(max-width:1060px){
+ .map>svg{display:none}
+ .grid{display:block}
+ .center{margin-bottom:18px}
+ .core{border-radius:14px;width:auto;aspect-ratio:auto;padding:16px 20px}
+ .blk{margin:0 0 8px}
+ .ph{text-align:left;margin-top:18px}
+ .leaves{border-left:3px solid var(--route);margin-left:18px;padding:8px 0 4px 14px}
+ .l1 .lf,.l2 .lf{text-align:left}
+ .specials{grid-template-columns:minmax(0,1fr);margin-top:18px}
+ .order1{order:1}
+}
+@media(max-width:1060px){.grid{display:flex;flex-direction:column}.center{order:0}.h1{order:1}.l1{order:2}.h2{order:3}.l2{order:4}.h3{order:5}.l3{order:6}.h4{order:7}.l4{order:8}.specials{order:9}}
+</style>
+</head>
+<body>
+<a href="./" style="position:fixed;left:12px;bottom:12px;z-index:50;background:#13242e;color:#fbfbf2;font:800 14px Overpass,system-ui,sans-serif;text-decoration:none;padding:10px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)">&larr; Início</a>
+<main class="band">
+  <div class="wrap">
+    <div class="top">
+      <h1 id="titulo">O fluxo de publicações num mapa só</h1>
+      <nav class="seg" aria-label="Visão"><a href="#mapa" id="v-mapa">Mapa mental</a><a href="#trabalhista" id="v-T">Trabalhista</a><a href="#civel" id="v-C">Cível</a></nav>
+    </div>
+    <section id="arvore-v" hidden>
+      <p class="lede" id="arv-lede"></p>
+      <div class="qq"><b>Em qualquer ponto:</b> <span class="chip"><b>3.1</b>Interlocutória: CIÊNCIA E PROVIDÊNCIA</span> <span class="chip"><b>2.7</b>Manifeste-se: MANIFESTAÇÃO</span> <span class="chip"><b>3.7</b>Recurso da outra parte: CONTRARRAZÕES</span> <span class="chip cor"><b>C.1</b>Nada serve: CIÊNCIA E PROVIDÊNCIA - URGENTE</span> <span class="chip roxo" id="chip-e1"><b>E.1</b>Etiqueta roxa: só CIÊNCIA E PROVIDÊNCIA para a Dra. Juliana</span></div>
+      <div class="leg2"><span><i class="k-s"></i>Etapa</span><span><i class="k-q"></i>Pergunta</span><span><i class="k-o"></i>Resposta e agenda</span><span><i class="k-g"></i>Para onde segue</span></div>
+      <div id="arvores"></div>
+    </section>
+    <section id="mapa-v">
+    <p class="lede">Do processo no centro saem as quatro fases; de cada fase, as publicações e as agendas que elas geram. Embaixo, as duas saídas que valem em qualquer fase. Trab. é trabalhista; cível vem depois da barra.</p>
+    <div class="leg"><span><i style="background:var(--f1)"></i>Postulatória</span><span><i style="background:var(--f2)"></i>Instrução</span><span><i style="background:var(--f3)"></i>Decisória e recursal</span><span><i style="background:var(--f4)"></i>Execução</span></div>
+    <div class="map" id="map">
+      <svg id="lines" aria-hidden="true"></svg>
+      <div class="grid" id="grid"></div>
+    </div>
+    </section>
+    <p class="foot">Resumo do fluxo processual do escritório. Os detalhes de cada agenda (campo Data, PZ, FT e responsável) estão nos cartões da página do fluxo.</p>
+  </div>
+</main>
+<script>
+{
+const F=[
+ {c:'p1',t:'Postulatória',s:'Da inicial à defesa',l:[
+  ['1.0','PI e distribuição','Concluir a PI + agenda da audiência'],
+  ['1.1','Emenda à inicial','EMENDA INICIAL + docs do cliente'],
+  ['1.2','Gratuidade negada','Trab.: analisar / AI'],
+  ['1.3','Gratuidade com docs','Juntar docs + pedir ao cliente'],
+  ['1.4','Tutela negada','Trab.: avaliar MS / AI'],
+  ['1.5','Audiência designada','Audiência + contato com o cliente'],
+  ['1.6','Citação negativa','Novo endereço + contato'],
+  ['1.7','Réplica','Trab.: vem na ata / RÉPLICA']]},
+ {c:'p2',t:'Instrução',s:'Provas, perícia e audiência',l:[
+  ['2.1','Especificação de provas','Só cível: provas + testemunhas'],
+  ['2.2','Perícia','Perícia + contato + Ellen'],
+  ['2.3','Quesitos','Solicitar + indicar'],
+  ['2.4','Laudo','Quesitos da Ellen + impugnação'],
+  ['2.5','Audiência redesignada','Editar a agenda'],
+  ['2.6','Razões finais','RF'],
+  ['2.7','Manifestação genérica','MANIFESTAÇÃO + assunto']]},
+ {c:'p3',t:'Decisória e recursal',s:'Toda decisão: ED + recurso cabível',l:[
+  ['3.1','Interlocutória','CIÊNCIA E PROVIDÊNCIA - PUBLICAÇÃO DE DECISÃO'],
+  ['3.2','Sentença','ED + RO / ED + AP ou RI; liquidar e cumprir'],
+  ['3.3','Acordo homologado','Parcelas + aviso ao cliente'],
+  ['3.4','Acórdão','ED + RR / ED + REsp ou RE'],
+  ['3.5','Recurso não admitido','ED + AIRR / ED + AREsp ou ARE'],
+  ['3.6','Decisão de agravo','ED + agravo interno'],
+  ['3.7','Contrarrazões','CONTRARRAZÕES + sigla']]},
+ {c:'p4',t:'Execução',s:'Dos cálculos ao arquivamento',l:[
+  ['4.1','Cálculos trabalhistas','Subsídios do Rui + MANIFES CÁLCULOS'],
+  ['4.2','Cálculos cíveis','MANIFES CÁLCULOS'],
+  ['4.3','Embargos ou impugnação','Resposta'],
+  ['4.4','SISBAJUD ou penhora','Manifestação'],
+  ['4.5','Alvará','Acompanhar crédito em conta'],
+  ['4.6','Pagamento','CONFERIR PAGTO E SANEAR O FEITO'],
+  ['4.7','Parcelamento 916','Manifestação'],
+  ['4.8','Arquivamento','Ciência']]}
+];
+const leaf=(x,c)=>`<div class="lf ${c}"><b>${x[0]}</b><span class="n">${x[1]}</span><span class="a">${x[2]}</span></div>`;
+const g=document.getElementById('grid');
+g.innerHTML=F.map((f,i)=>`<div class="ph ${f.c} h${i+1}" id="ph${i}">${f.t}<small>${f.s}</small></div><div class="leaves l${i+1}" id="lv${i}">${f.l.map(x=>leaf(x,f.c)).join('')}</div>`).join('')+
+ `<div class="center"><div class="core" id="core">PROCESSO<small>publicação chegou: etiqueta, teor, cartão, agendas, concluir</small></div></div>`+
+ `<div class="specials" id="sps"><div class="sp"><b>C.1 Nenhum cartão serve</b><span class="a">CIÊNCIA E PROVIDÊNCIA - URGENTE para o advogado, no dia da publicação</span></div><div class="sp e"><b>E.1 Etiqueta roxa C/ Juliana Tchani</b><span class="a">Vence qualquer cartão: só CIÊNCIA E PROVIDÊNCIA para a Dra. Juliana, no dia útil seguinte</span></div></div>`;
+const svg=document.getElementById('lines'),map=document.getElementById('map');
+const COL=['var(--route)'];
+function draw(){
+  if(getComputedStyle(svg).display==='none'){svg.innerHTML='';return}
+  const M=map.getBoundingClientRect();
+  const R=el=>{const r=el.getBoundingClientRect();return{l:r.left-M.left,r:r.right-M.left,t:r.top-M.top,b:r.bottom-M.top,cx:(r.left+r.right)/2-M.left,cy:(r.top+r.bottom)/2-M.top}};
+  const cv=(x1,y1,x2,y2,w,o)=>{const dx=(x2-x1)*.5;return `<path d="M${x1} ${y1} C${x1+dx} ${y1},${x2-dx} ${y2},${x2} ${y2}" fill="none" stroke="var(--route)" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`};
+  const core=R(document.getElementById('core'));let s='';
+  F.forEach((f,i)=>{
+    const p=R(document.getElementById('ph'+i)),left=i<2;
+    s+=left?cv(core.l+6,core.cy,p.r,p.cy,4,1):cv(core.r-6,core.cy,p.l,p.cy,4,1);
+    document.querySelectorAll('#lv'+i+' .lf').forEach(n=>{const q=R(n);s+=left?cv(p.l,p.cy,q.r,q.cy,1.6,.55):cv(p.r,p.cy,q.l,q.cy,1.6,.55)});
+  });
+  document.querySelectorAll('#sps .sp').forEach(n=>{const q=R(n);s+=`<path d="M${core.cx} ${core.b} C${core.cx} ${core.b+40},${q.cx} ${q.t-40},${q.cx} ${q.t}" fill="none" stroke="var(--route)" stroke-width="2.5" stroke-dasharray="6 6"/>`});
+  svg.innerHTML=s;
+}
+const ro=new ResizeObserver(draw);ro.observe(map);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+const {ARV,montarArvores}=(()=>{
+/* Árvores do fluxograma. Nó: {y:tipo, t:título, k:cartão, a:agenda, c:[filhos]}
+   tipos: s etapa, q pergunta, o opção, g "segue para", e fim */
+const s=(t,k,a,c)=>({y:'s',t,k,a,c:c||[]});
+const q=(t,c)=>({y:'q',t,c});
+const o=(t,k,a,c)=>({y:'o',t,k,a,c:c||[]});
+const g=(t)=>({y:'g',t,c:[]});
+const e=(t,k,a)=>({y:'e',t,k,a,c:[]});
+
+const ARV={
+T:[
+ {n:'Da inicial à distribuição',f:'p1',r:
+  s('PETIÇÃO INICIAL','','PI TRABALHISTA já criada no contrato',[
+   s('DISTRIBUIÇÃO','1.0','Concluir a agenda PI TRABALHISTA',[
+    q('A AUDIÊNCIA JÁ ESTÁ DESIGNADA?',[
+     o('Sim: agenda 1','','AUDIÊNCIA DESIGNADA · na data e hora da audiência',[
+      o('Sim: agenda 2','','CONTATO CLIENTE AUDIÊNCIA - dd/mm · estagiária · próxima segunda',[g('Despacho inicial')])]),
+     o('Não','','ACOMPANHAR AUDIÊNCIA · estagiária · próxima segunda',[g('Despacho inicial')])
+    ])])])},
+ {n:'Despacho inicial',f:'p1',r:
+  s('DESPACHO INICIAL','','Pode vir junto com a distribuição',[
+    q('O QUE O DESPACHO TROUXE?',[
+     o('Designa audiência','1.5','AUDIÊNCIA + CONTATO CLIENTE',[g('Audiência')]),
+     o('Emenda à inicial','1.1','EMENDA INICIAL + docs do cliente',[g('Volta ao despacho')]),
+     o('Pede docs da gratuidade','1.3','JUNTAR DOCS + SOLICITAR AO CLIENTE',[g('Segue para a audiência')]),
+     o('Nega gratuidade','1.2','ANALISAR INDEFERIMENTO (sem AI)',[g('Segue para a audiência')]),
+     o('Nega tutela','1.4','AVALIAR MANDADO DE SEGURANÇA',[g('Segue para a audiência')]),
+     o('Notificação negativa','1.6','INDICAR NOVO ENDEREÇO + contato',[g('Volta ao despacho')])
+    ])])},
+ {n:'Audiência e instrução',f:'p2',r:
+  s('AUDIÊNCIA UNA OU INICIAL','1.5','Contato com o cliente 30, 15, 7 e 1 dia antes',[
+   q('O QUE ACONTECEU?',[
+    o('Remarcada ou cancelada','2.5','Editar a agenda com os novos dados',[g('Volta à audiência')]),
+    o('Acordo','3.3','Parcelas + aviso ao cliente',[g('Pagamento, na execução')]),
+    o('Reclamante ausente','3.2','Arquivamento: ED + RO',[g('Sentença')]),
+    o('Sem acordo','1.7','Réplica: prazo vem na ata, já agendado',[
+     q('HOUVE PERÍCIA?',[
+      o('Sim','2.3','Quesitos: SOLICITAR + INDICAR',[
+       s('PERÍCIA','2.2','PERÍCIA + CONTATO + COMUNICAR ELLEN',[
+        s('LAUDO','2.4','QUESITOS ELLEN + IMPUGNAÇÃO',[g('Audiência de instrução')])])]),
+      o('Não','','Testemunhas vão independentemente',[
+       s('AUDIÊNCIA DE INSTRUÇÃO','1.5','Mesma conduta da audiência',[
+        s('RAZÕES FINAIS','2.6','RF PZ; FT',[g('Sentença')])])])
+     ])])
+   ])])},
+ {n:'Sentença e recursos',f:'p3',r:
+  s('SENTENÇA','3.2','ED + RO · LIQUIDAR · INICIAR CUMPRIMENTO',[
+   q('ALGUÉM RECORREU?',[
+    o('Ninguém','','',[s('TRÂNSITO EM JULGADO','','',[g('Execução')])]),
+    o('Houve RO','3.7','Nosso RO já aberto; da outra parte: CONTRARRAZÕES',[
+     s('ACÓRDÃO DO TRT','3.4','ED + RR · VERIFICAR CUMP. PROVISÓRIO',[
+      q('HOUVE RR?',[
+       o('Não','','',[s('TRÂNSITO EM JULGADO','','',[g('Execução')])]),
+       o('RR admitido','','O TST julga',[g('Trânsito, depois execução')]),
+       o('RR barrado','3.5','ED + AIRR',[
+        o('Agravo negado','3.6','ED + AGRAVO INTERNO',[g('Trânsito, depois execução')])])
+      ])])])
+   ])])},
+ {n:'Execução',f:'p4',r:
+  s('LIQUIDAÇÃO E CÁLCULOS','4.1','SUBSÍDIOS (Rui) + MANIFES CÁLCULOS',[
+   q('O QUE O DEVEDOR FEZ?',[
+    o('Embargou','4.3','RESPOSTA EMBARGOS À EXECUÇÃO',[
+     o('Decisão dos embargos','3.1','CIÊNCIA E PROVIDÊNCIA',[g('Volta a aguardar pagamento')])]),
+    o('Não pagou','4.4','SISBAJUD ou PENHORA',[g('Volta a aguardar pagamento')]),
+    o('Pediu parcelamento','4.7','MANIFESTAÇÃO 916',[g('Volta a aguardar pagamento')]),
+    o('Pagou','4.6','CONFERIR PAGTO E SANEAR O FEITO',[
+     q('O VALOR ESTÁ CERTO?',[
+      o('A menor','','Executar a diferença (acima de R$ 300)',[g('Volta aos cálculos')]),
+      o('Correto','4.5','ACOMPANHAR CRÉDITO EM CONTA',[
+       q('DÁ QUITAÇÃO?',[
+        o('Parcial','','A execução continua pelo saldo',[g('Volta a aguardar pagamento')]),
+        o('Sim','','Pasta encerrada com êxito',[e('ARQUIVAMENTO','4.8','CIÊNCIA ARQUIVAMENTO')])
+       ])])
+     ])])
+   ])])}
+],
+C:[
+ {n:'Da inicial à distribuição',f:'p1',r:
+  s('PETIÇÃO INICIAL','','PI CÍVEL já criada no contrato',[
+   s('DISTRIBUIÇÃO','1.0','Concluir a agenda PI CÍVEL',[
+    q('A AUDIÊNCIA JÁ ESTÁ DESIGNADA?',[
+     o('Sim: agenda 1','','AUDIÊNCIA DESIGNADA · na data e hora da audiência',[
+      o('Sim: agenda 2','','CONTATO CLIENTE AUDIÊNCIA - dd/mm · estagiária · próxima segunda',[g('Despacho inicial')])]),
+     o('Não','','ACOMPANHAR AUDIÊNCIA · estagiária · próxima segunda',[g('Despacho inicial')])
+    ])])])},
+ {n:'Despacho inicial',f:'p1',r:
+  s('DESPACHO INICIAL','','Pode vir junto com a distribuição',[
+    q('O QUE O DESPACHO TROUXE?',[
+     o('Designa conciliação','1.5','AUDIÊNCIA + CONTATO CLIENTE',[g('Audiência')]),
+     o('Emenda à inicial','1.1','EMENDA INICIAL + docs do cliente',[g('Volta ao despacho')]),
+     o('Pede docs da gratuidade','1.3','JUNTAR DOCS + SOLICITAR AO CLIENTE',[g('Segue para a audiência')]),
+     o('Nega gratuidade','1.2','AI PZ; FT (não no juizado)',[g('Segue para a audiência')]),
+     o('Nega tutela','1.4','AI PZ; FT (não no juizado)',[g('Segue para a audiência')]),
+     o('Citação negativa','1.6','INDICAR NOVO ENDEREÇO + contato',[g('Volta ao despacho')])
+    ])])},
+ {n:'Audiência e instrução',f:'p2',r:
+  s('AUDIÊNCIA DE CONCILIAÇÃO','1.5','Contato com o cliente 30, 15, 7 e 1 dia antes',[
+   q('O QUE ACONTECEU?',[
+    o('Remarcada ou cancelada','2.5','Editar a agenda com os novos dados',[g('Volta à audiência')]),
+    o('Acordo','3.3','Parcelas + aviso ao cliente',[g('Pagamento, na execução')]),
+    o('Sem acordo','','O réu contesta',[
+     s('RÉPLICA','1.7','RÉPLICA PZ; FT',[
+      s('ESPECIFICAÇÃO DE PROVAS','2.1','PROVAS + ROL DE TESTEMUNHAS',[
+       q('HOUVE PERÍCIA?',[
+        o('Sim','2.3','Quesitos: SOLICITAR + INDICAR',[
+         s('PERÍCIA','2.2','PERÍCIA + CONTATO + COMUNICAR ELLEN',[
+          s('LAUDO','2.4','IMPUGNAÇÃO AO LAUDO',[g('Audiência de instrução')])])]),
+        o('Não','','',[
+         s('AUDIÊNCIA DE INSTRUÇÃO','1.5','Mesma conduta da audiência',[
+          s('MEMORIAIS','2.6','RF PZ; FT',[g('Sentença')])])])
+       ])])])])
+   ])])},
+ {n:'Sentença e recursos',f:'p3',r:
+  s('SENTENÇA','3.2','ED + AP (vara) ou RI (juizado)',[
+   q('ALGUÉM RECORREU?',[
+    o('Ninguém','','',[s('TRÂNSITO EM JULGADO','','',[g('Execução')])]),
+    o('Houve AP ou RI','3.7','Nosso recurso já aberto; da outra parte: CONTRARRAZÕES',[
+     s('ACÓRDÃO','3.4','ED + REsp ou RE · INICIAR CUMPRIMENTO',[
+      q('HOUVE RESP OU RE?',[
+       o('Não','','',[s('TRÂNSITO EM JULGADO','','',[g('Execução')])]),
+       o('Admitido','','O STJ ou o STF julga',[g('Trânsito, depois execução')]),
+       o('Barrado','3.5','ED + AREsp ou ARE',[
+        o('Agravo negado','3.6','ED + AGRAVO INTERNO',[g('Trânsito, depois execução')])])
+      ])])])
+   ])])},
+ {n:'Execução',f:'p4',r:
+  s('CUMPRIMENTO DE SENTENÇA','4.2','MANIFES CÁLCULOS (Elisangela)',[
+   q('O QUE O DEVEDOR FEZ?',[
+    o('Impugnou','4.3','RESPOSTA IMPUGNAÇÃO AO CUMPRIMENTO',[
+     o('Decisão da impugnação','3.1','CIÊNCIA E PROVIDÊNCIA',[g('Volta a aguardar pagamento')])]),
+    o('Não pagou','4.4','SISBAJUD ou PENHORA',[g('Volta a aguardar pagamento')]),
+    o('Pediu parcelamento','4.7','MANIFESTAÇÃO 916',[g('Volta a aguardar pagamento')]),
+    o('Pagou','4.6','CONFERIR PAGTO E SANEAR O FEITO',[
+     q('O VALOR ESTÁ CERTO?',[
+      o('A menor','','Executar a diferença (acima de R$ 300)',[g('Volta aos cálculos')]),
+      o('Correto','4.5','ACOMPANHAR CRÉDITO EM CONTA',[
+       q('DÁ QUITAÇÃO?',[
+        o('Parcial','','A execução continua pelo saldo',[g('Volta a aguardar pagamento')]),
+        o('Sim','','Pasta encerrada com êxito',[e('ARQUIVAMENTO','4.8','CIÊNCIA ARQUIVAMENTO')])
+       ])])
+     ])])
+   ])])}
+]};
+
+/* layout e desenho */
+const NW=184,GX=14,GY=34,PAD=9,LH=15,LH2=14;
+const quebra=(txt,max)=>{const out=[];let l='';for(const w of String(txt).split(' ')){if((l+' '+w).trim().length>max&&l){out.push(l);l=w}else l=(l+' '+w).trim()}if(l)out.push(l);return out};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function medir(n){
+  n.l1=quebra((n.k?n.k+'  ':'')+n.t,n.y==='o'?24:22);
+  n.l2=n.a?quebra(n.a,25):[];
+  n.h=PAD*2+n.l1.length*LH+n.l2.length*LH2+(n.l2.length?3:0);
+  n.c.forEach(medir);
+  n.w=Math.max(NW,n.c.reduce((s,c)=>s+c.w,0)+GX*Math.max(0,n.c.length-1));
+}
+function por(n,x,y){
+  n.x=x+n.w/2-NW/2;n.top=y;
+  let cx=x;const cw=n.c.reduce((s,c)=>s+c.w,0)+GX*Math.max(0,n.c.length-1);cx=x+(n.w-cw)/2;
+  for(const c of n.c){por(c,cx,y+n.h+GY);cx+=c.w+GX}
+}
+function fundo(n){return Math.max(n.top+n.h,...n.c.map(fundo))}
+function desenhar(n){
+  let s='';
+  const mx=n.x+NW/2,by=n.top+n.h;
+  if(n.c.length){
+    const my=by+GY/2;
+    s+=`<path class="ln" d="M${mx} ${by} V${my}"/>`;
+    for(const c of n.c){const cx=c.x+NW/2;s+=`<path class="ln" d="M${mx} ${my} H${cx} V${c.top-3}" marker-end="url(#seta)"/>`}
+  }
+  const r=n.y==='o'?14:n.y==='q'?4:8;
+  s+=`<rect class="nd-${n.y}" x="${n.x}" y="${n.top}" width="${NW}" height="${n.h}" rx="${r}"/>`;
+  let ty=n.top+PAD+11;
+  n.l1.forEach((l,i)=>{s+=`<text class="t1 tx-${n.y}" x="${mx}" y="${ty}" text-anchor="middle">${esc(l)}</text>`;ty+=LH});
+  if(n.l2.length)ty+=3;
+  n.l2.forEach(l=>{s+=`<text class="t2 tx2-${n.y}" x="${mx}" y="${ty-1}" text-anchor="middle">${esc(l)}</text>`;ty+=LH2});
+  return s+n.c.map(desenhar).join('');
+}
+function arvoreSvg(fase,id){
+  const r=fase.r;medir(r);por(r,10,8);
+  const W=r.w+20,H=fundo(r)+12;
+  return `<figure class="fx ${fase.f}"><figcaption>${fase.n}</figcaption><div class="sc"><svg role="img" aria-label="${esc(fase.n)}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><marker id="seta${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>${desenhar(r).replace(/url\(#seta\)/g,`url(#seta${id})`)}</svg></div></figure>`;
+}
+function montarArvores(area,alvo){
+  alvo.innerHTML=ARV[area].map((f,i)=>arvoreSvg(f,area+i)).join('');
+}
+
+return {ARV,montarArvores};})();
+
+const LEDE={T:'Trabalhista, do lado do reclamante. Cada etapa abre as opções do que pode acontecer; cada opção traz o cartão e a agenda, e desce até o próximo passo. Quadro tracejado: para onde o processo segue.',C:'Cível, do lado do autor. Cada etapa abre as opções do que pode acontecer; cada opção traz o cartão e a agenda, e desce até o próximo passo. Quadro tracejado: para onde o processo segue. No juizado não cabe AI.'};
+const TIT={mapa:'O fluxo de publicações num mapa só',T:'Fluxograma trabalhista',C:'Fluxograma cível'};
+const feito={};
+function rota(){
+  const hs=location.hash;const v=hs==='#trabalhista'?'T':(hs==='#civel'||hs==='#sequencia')?'C':'mapa';
+  const v2=hs==='#sequencia'?'T':v;
+  document.getElementById('arvore-v').hidden=v2==='mapa';
+  document.getElementById('mapa-v').hidden=v2!=='mapa';
+  for(const [id,k] of [['v-mapa','mapa'],['v-T','T'],['v-C','C']]){const a=document.getElementById(id);if(k===v2)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  document.getElementById('titulo').textContent=TIT[v2];
+  if(v2==='mapa'){requestAnimationFrame(draw);return}
+  document.getElementById('arv-lede').textContent=LEDE[v2];
+  document.getElementById('chip-e1').hidden=v2!=='T';
+  montarArvores(v2,document.getElementById('arvores'));
+}
+window.addEventListener('hashchange',rota);rota();
+}
+</script>
+</body>
+</html>

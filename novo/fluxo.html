@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fluxo processual do escritório</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an office manual that interns use every day, dense and exact
+   IDEA a transit map of the lawsuit: one route, four zones, every publication a station
+   PICTURE the route map itself, stations clickable, opening the card for that publication
+   COLOUR land white ground, ink, route magenta, four phase fields (sea, sand, moss, clay)
+   TYPE Overpass 800 for titles, Overpass for text
+   LAYOUT title + area switch across the top, map full width beneath; then rules, cards, calculator, people */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef2);--mut:light-dark(#4a5a63,#9fb2bc);--line:light-dark(#d5dad3,#25404d);--card:light-dark(#ffffff,#122733);--route:#d6127e;--f1:light-dark(#bfe3ee,#123b4a);--f2:light-dark(#f3e2b8,#3d3418);--f3:light-dark(#d6e8c4,#24391c);--f4:light-dark(#f2cdb6,#43271a);--brown:light-dark(#a8551b,#e39a63);--roxo:#6b3fa0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:19px}
+p{margin:0 0 10px}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.lede{max-width:62ch;color:var(--mut);margin-top:10px}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Overpass,sans-serif;background:none;color:var(--ink);border:0;padding:0 18px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+/* map */
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.zone{padding:18px 14px 20px;position:relative}
+.zone:nth-child(1){background:var(--f1)}.zone:nth-child(2){background:var(--f2)}.zone:nth-child(3){background:var(--f3)}.zone:nth-child(4){background:var(--f4)}
+.zone h3{font-size:17px}
+.zone small{display:block;color:var(--mut);font-size:13px;margin-bottom:14px}
+.track{position:relative;display:flex;flex-direction:column;gap:6px;padding-left:22px}
+.track::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:5px;border-radius:3px;background:var(--route)}
+.st{display:flex;gap:10px;align-items:center;background:none;border:0;color:var(--ink);font:14px/1.25 Overpass,sans-serif;text-align:left;padding:5px 4px;min-height:36px;cursor:pointer;border-radius:8px;position:relative}
+.st::before{content:"";position:absolute;left:-20px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--route)}
+.st b{font-weight:800;min-width:2.3em;font-variant-numeric:tabular-nums}
+.st:hover{background:color-mix(in srgb,var(--card) 60%,transparent)}
+.st.off{opacity:.35}
+.st.on::before{background:var(--route)}
+.zone.extra{grid-column:1/-1;background:color-mix(in srgb,var(--roxo) 16%,var(--bg));display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.zone.extra .st::before{display:none}
+.tag{display:inline-block;background:var(--roxo);color:#fff;font-weight:800;font-size:13px;padding:3px 10px;border-radius:6px}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 28px;counter-reset:r}
+.rule{border-top:2px solid var(--ink);padding-top:10px}
+.rule h3{font-size:17px;margin-bottom:6px}
+.rule p{font-size:15px;color:var(--mut)}
+.ex{font:600 14px ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);padding:3px 8px;border-radius:6px;white-space:nowrap}
+ol.steps{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 32px}
+ol.steps li{padding-left:4px}
+/* cards */
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+input,select{font:16px Overpass,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px}
+#q{flex:1 1 260px}
+.phase{margin:28px 0 10px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.phase span{color:var(--mut);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;scroll-margin-top:80px}
+.c.hit{outline:3px solid var(--route)}
+.ch{display:flex;gap:12px;align-items:baseline;margin-bottom:6px}
+.code{font-weight:800;font-size:22px;color:var(--route);font-variant-numeric:tabular-nums}
+.areas{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}
+.id{font-size:15px}
+.ag{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px}
+.ty{font:800 12px Overpass,sans-serif;padding:3px 7px;border-radius:5px;background:var(--f1);color:var(--ink);align-self:start;margin-top:2px}
+.ty.aud{background:var(--f2)}.ty.none{background:var(--line)}
+.tt{font-weight:800;font-size:15px;overflow-wrap:anywhere}
+.kv{grid-column:2;font-size:14px;color:var(--mut)}
+.kv b{color:var(--ink);font-weight:600}
+.at{background:color-mix(in srgb,var(--route) 8%,var(--card));border-left:3px solid var(--route);padding:8px 12px;font-size:14.5px;border-radius:0 8px 8px 0;margin-top:6px}
+.new{font-size:12px;font-weight:800;color:var(--brown);margin-left:6px;white-space:nowrap}
+.empty{color:var(--mut);padding:20px 0}
+.st span,.c h3,.tt{text-transform:uppercase}
+.new{text-transform:none}
+/* calc */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.out{background:var(--ink);color:var(--bg);border-radius:12px;padding:22px}
+.out .big{font:800 clamp(22px,3.4vw,32px)/1.15 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin:8px 0 14px}
+.out button{font:600 15px Overpass,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--route);color:#fff;cursor:pointer}
+.out p{font-size:14px;opacity:.8}
+/* table */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:820px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.map{grid-template-columns:minmax(0,1fr)}.areas{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l) ": ";font-weight:800}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.c.hit{transition:outline-color .6s}}
+/* Gerador de substabelecimento: estilos do app original, limitados a #substabelecimento e nas cores do fluxo */
+#substabelecimento{--superficie:var(--card);--tinta:var(--ink);--tinta-2:var(--mut);--linha:var(--line);--linha-forte:color-mix(in srgb,var(--ink) 28%,transparent);--acento:var(--route);--acento-hover:#b00e68;--acento-txt:var(--route);--acento-suave:color-mix(in srgb,var(--route) 10%,transparent);--foco:var(--route);--aviso-bg:light-dark(#fff4cc,#3d3418);--aviso-linha:#d9a400;--aviso-tinta:light-dark(#6b4e00,#f3e2b8);--erro:#d70015;--erro-bg:rgba(255,59,48,.1);--raio:12px}
+#substabelecimento h3,#substabelecimento p{margin:0}
+#substabelecimento .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:24px;align-items:start;margin-top:18px}
+#substabelecimento .bloco{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);padding:20px;margin-bottom:16px}
+#substabelecimento .bloco h2,#substabelecimento .previa-fixa h2{font-size:18px;margin-bottom:14px}
+#substabelecimento .campo{margin-bottom:16px}
+#substabelecimento .campo:last-child{margin-bottom:0}
+#substabelecimento .rotulo{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+#substabelecimento .ajuda{color:var(--tinta-2);font-size:13.5px;margin-top:4px}
+#substabelecimento .ajuda:empty,#substabelecimento .msg:empty{display:none}
+#substabelecimento .msg{color:var(--erro);font-size:13.5px;margin-top:4px}
+#substabelecimento .vazio{color:var(--tinta-2);font-size:14px;padding:8px 0}
+#substabelecimento input[type=text],#substabelecimento input[type=date],#substabelecimento textarea,#substabelecimento select{width:100%;min-height:44px;padding:0 12px;border:1.5px solid var(--linha);border-radius:8px;background:var(--superficie);color:var(--tinta);font:16px Overpass,system-ui,sans-serif}
+#substabelecimento textarea{min-height:150px;padding:10px 12px;resize:vertical;font:14px/1.5 ui-monospace,Consolas,monospace}
+#substabelecimento input:focus-visible,#substabelecimento textarea:focus-visible,#substabelecimento select:focus-visible,#substabelecimento button:focus-visible,#substabelecimento summary:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+#substabelecimento .w-processo{width:300px;max-width:100%}
+#substabelecimento .w-data{max-width:200px}
+#substabelecimento .w-cidade{max-width:300px}
+#substabelecimento .w-oab{max-width:150px}
+#substabelecimento .w-uf{max-width:80px;text-transform:uppercase}
+#substabelecimento .grade-2{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 24px}
+#substabelecimento .grade-adv{display:grid;grid-template-columns:minmax(0,1fr) 150px 80px;gap:0 12px;margin-top:16px}
+#substabelecimento .campo.pendente input,#substabelecimento .campo.pendente .lista-partes{background:var(--aviso-bg);border-color:var(--aviso-linha)}
+#substabelecimento .campo.pendente .ajuda{color:var(--aviso-tinta);font-weight:600}
+#substabelecimento .campo.com-erro input,#substabelecimento .campo.com-erro .lista-partes{border-color:var(--erro)}
+#substabelecimento .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid transparent;font:600 15px Overpass,sans-serif;cursor:pointer;white-space:nowrap}
+#substabelecimento .btn-primario{background:var(--acento);color:#fff}
+#substabelecimento .btn-primario:hover{background:var(--acento-hover)}
+#substabelecimento .btn-secundario{background:var(--superficie);border-color:var(--linha-forte);color:var(--tinta)}
+#substabelecimento .btn-secundario:hover,#substabelecimento .btn-sutil:hover{background:var(--acento-suave)}
+#substabelecimento .btn-sutil{background:transparent;color:var(--acento-txt)}
+#substabelecimento .btn-mini{min-height:32px;padding:0 10px;font-size:13.5px}
+#substabelecimento .linha-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+#substabelecimento .status{color:var(--tinta-2);font-size:14px}
+#substabelecimento .segmentado{display:inline-flex;border:1.5px solid var(--linha-forte);border-radius:8px;overflow:hidden}
+#substabelecimento .segmentado button{min-height:40px;padding:0 12px;border:0;background:var(--superficie);color:var(--tinta-2);font:14px Overpass,sans-serif;cursor:pointer}
+#substabelecimento .segmentado button+button{border-left:1.5px solid var(--linha-forte)}
+#substabelecimento .segmentado button[aria-pressed=true]{background:var(--acento);color:#fff}
+#substabelecimento .segmentado.mini button{min-height:32px;padding:0 10px}
+#substabelecimento .lista-partes{list-style:none;margin:0;padding:0;border:1px solid var(--linha);border-radius:8px}
+#substabelecimento .lista-partes:empty{display:none}
+#substabelecimento .parte{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:8px 12px}
+#substabelecimento .parte+.parte{border-top:1px solid var(--linha)}
+#substabelecimento .parte.cliente{background:var(--acento-suave)}
+#substabelecimento .parte input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--acento)}
+#substabelecimento .parte-nome{font-weight:600;overflow-wrap:anywhere}
+#substabelecimento .polo{font-size:13px;color:var(--tinta-2);border:1px solid var(--linha-forte);border-radius:999px;padding:0 8px;white-space:nowrap}
+#substabelecimento .adicionar{margin-top:8px}
+#substabelecimento .adicionar summary{cursor:pointer;color:var(--acento-txt);font-weight:600;width:fit-content;padding:6px 0}
+#substabelecimento .linha-add{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:8px;margin-top:8px}
+#substabelecimento .opcoes-adv{display:grid;gap:8px}
+#substabelecimento .opcao-adv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;cursor:pointer}
+#substabelecimento .opcao-adv:hover{border-color:var(--linha-forte);background:var(--bg)}
+#substabelecimento .opcao-adv.selecionada{border-color:var(--acento);background:var(--acento-suave)}
+#substabelecimento .opcao-adv.bloqueada{cursor:not-allowed;opacity:.6}
+#substabelecimento .opcao-adv input{margin:0;accent-color:var(--acento)}
+#substabelecimento .opcao-adv .det{color:var(--tinta-2);font-size:13.5px}
+#substabelecimento .grupo-adv{font-size:13px;font-weight:800;color:var(--tinta-2);margin-top:4px}
+#substabelecimento .coluna-previa{position:sticky;top:16px}
+#substabelecimento .previa-fixa{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);padding:20px;max-height:calc(100vh - 32px);overflow:auto}
+#substabelecimento .folha{border:1px solid var(--linha);border-radius:8px;padding:16px;margin-bottom:12px;background:var(--bg)}
+#substabelecimento .folha h3{font-size:13px;font-weight:800;color:var(--tinta-2);margin-bottom:8px}
+#substabelecimento .folha p{margin-bottom:8px;text-align:justify;font-size:14px}
+#substabelecimento .folha p:last-child{margin-bottom:0}
+#substabelecimento .folha mark{background:transparent;border-bottom:1px solid var(--acento);color:inherit;font-weight:600}
+#substabelecimento .folha mark.falta{background:var(--aviso-bg);border-bottom-color:var(--aviso-linha);color:var(--aviso-tinta);font-weight:500}
+#substabelecimento .folha .centro{text-align:center}
+#substabelecimento .avisos{border:1px solid var(--erro);background:var(--erro-bg);border-radius:8px;padding:12px;margin-bottom:12px;font-size:14px}
+#substabelecimento .avisos.so-aviso{border-color:var(--aviso-linha);background:var(--aviso-bg);color:var(--aviso-tinta)}
+#substabelecimento .avisos strong{display:block;margin-bottom:4px}
+#substabelecimento .avisos ul{margin:0;padding-left:18px}
+#substabelecimento .baixar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#substabelecimento .baixar-um{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px;font-size:14px;color:var(--tinta-2)}
+#substabelecimento .link{border:0;background:none;padding:4px 6px;margin:0 2px;border-radius:4px;font:600 14px Overpass,sans-serif;color:var(--acento-txt);cursor:pointer;min-height:32px}
+#substabelecimento .link:hover{background:var(--acento-suave);text-decoration:underline}
+#substabelecimento #status-baixar{display:block;margin-bottom:12px}
+#substabelecimento #status-baixar:empty{display:none}
+@media(max-width:960px){#substabelecimento .layout{grid-template-columns:minmax(0,1fr)}#substabelecimento .coluna-previa{position:static}#substabelecimento .previa-fixa{max-height:none}}
+@media(max-width:560px){#substabelecimento .bloco{padding:16px}#substabelecimento .grade-2,#substabelecimento .grade-adv,#substabelecimento .linha-add{grid-template-columns:minmax(0,1fr)}#substabelecimento .parte{grid-template-columns:auto minmax(0,1fr)}#substabelecimento .parte .polo,#substabelecimento .parte .segmentado{grid-column:2;justify-self:start}}
+</style>
+</head>
+<body>
+<a href="./" style="position:fixed;left:12px;bottom:12px;z-index:50;background:#13242e;color:#fbfbf2;font:800 14px Overpass,system-ui,sans-serif;text-decoration:none;padding:10px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)">&larr; Início</a>
+
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Da distribuição ao arquivamento</h1>
+        <p class="lede">O processo trabalhista e cível inteiro, publicação por publicação. Toque numa estação do mapa para abrir o cartão: o que identifica o teor, que agendas criar, com que título, que data e para quem. Toda contagem é em dias úteis.</p>
+        <p style="margin-top:10px;font-weight:600;display:flex;flex-wrap:wrap;gap:6px 18px">Ferramentas: <a href="#calculadora" style="color:var(--ink)">Calculadora de prazo</a> <a href="#substabelecimento" style="color:var(--ink)">Substabelecimento e juntada</a></p>
+      </div>
+      <div class="seg" role="group" aria-label="Área">
+        <button id="a-todas" data-a="todas" aria-pressed="true">Ambas</button>
+        <button id="a-T" data-a="T" aria-pressed="false">Trabalhista</button>
+        <button id="a-C" data-a="C" aria-pressed="false">Cível</button>
+      </div>
+    </div>
+    <nav class="map" id="map" aria-label="Mapa do processo"></nav>
+  </div>
+</header>
+
+<section class="band" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Como tratar cada publicação</h2>
+    <ol class="steps">
+      <li><b>Uma publicação por vez</b>, do começo ao fim. Publicação tratada pela metade é a origem mais comum de agenda esquecida.</li>
+      <li><b>Olhe a etiqueta antes do teor.</b> Etiqueta roxa C/ JULIANA TCHANI: vá direto ao cartão E.1 e pare.</li>
+      <li><b>Leia o teor até o fim</b>, onde ficam as determinações, e ache a estação no mapa ou pela busca. Se nada servir, abra CIÊNCIA E PROVIDÊNCIA - URGENTE para o advogado (cartão C.1).</li>
+      <li><b>Anote o fatal que o Astrea mostra</b> e calcule o prazo interno com a calculadora.</li>
+      <li><b>Crie cada agenda do cartão</b>, uma por providência, com um único responsável.</li>
+      <li><b>Conclua a publicação</b>, inclusive quando ela não gera agenda.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" style="background:var(--card);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <h2>As oito regras</h2>
+    <div class="rules">
+      <div class="rule"><h3>Toda contagem é em dias úteis</h3><p>O Astrea já tem o calendário forense. Você confere se a data cai em dia útil; não conta no calendário de parede.</p></div>
+      <div class="rule"><h3>Campo Data recebe o PZ; o título leva PZ e FT</h3><p>A folga entre os dois absorve imprevistos. A data interna nunca é a fatal. <span class="ex">RÉPLICA PZ 15/09; FT 20/09</span></p></div>
+      <div class="rule"><h3>Recurso e contrarrazões entram no dia da publicação</h3><p>ED, AI, RO, RR, AP, RI, REsp, RE e contrarrazões: campo Data com o dia da publicação, para quem delega repassar no mesmo dia. O responsável adia para o PZ.</p></div>
+      <div class="rule"><h3>Um único responsável por agenda</h3><p>Duas providências com donos diferentes viram duas agendas.</p></div>
+      <div class="rule"><h3>Data que já passou vira urgente</h3><p>Se a data calculada cai hoje ou antes, use o próximo dia útil e comece o título com URGENTE. Vale para contato com cliente a menos de 30 dias da audiência e para prazos curtos.</p></div>
+      <div class="rule"><h3>Toda publicação é concluída</h3><p>Mesmo a que não gera agenda. É o que registra no histórico da pasta que ela foi lida.</p></div>
+      <div class="rule"><h3>Você nunca cancela, nunca etiqueta, nunca arbitra</h3><p>Não cancela agenda, não coloca nem tira a etiqueta roxa e não inventa uma data que o sistema não trouxe.</p></div>
+      <div class="rule"><h3>Dúvida é sempre com o Ygor</h3><p>Leve o número do processo e a área, a data da publicação e o fatal, o trecho do teor e o cartão que pareceu servir.</p></div>
+    </div>
+  </div>
+</section>
+
+<main class="band">
+  <div class="wrap">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Buscar teor: réplica, laudo, alvará, RR…" aria-label="Buscar cartão">
+      <span id="cnt" style="color:var(--mut);font-size:15px"></span>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+
+<section class="band" style="background:var(--f1)" id="calculadora">
+  <div class="wrap calc">
+    <div>
+      <h2>Calculadora de prazo interno</h2>
+      <p>Informe o fatal que o Astrea mostra e a peça. A calculadora conta para trás em dias úteis e monta o título. Ela pula sábados e domingos, mas não conhece feriados: confira a data no Astrea.</p>
+      <div class="form">
+        <label for="cf">Prazo fatal<input id="cf" type="date"></label>
+        <label for="cp">Peça ou providência<select id="cp"></select></label>
+        <label for="cd">Data da publicação (para recursos)<input id="cd" type="date"></label>
+      </div>
+    </div>
+    <div class="out" aria-live="polite">
+      <div style="font-weight:600">Título da agenda</div>
+      <div class="big" id="ct"></div>
+      <div id="cx" style="margin-bottom:14px"></div>
+      <button id="cc" type="button">Copiar título</button>
+      <p id="cm" style="margin-top:10px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="substabelecimento" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Substabelecimento e juntada</h2>
+    <p style="color:var(--mut);max-width:70ch">Cole a ata da audiência copiada do PDF do PJe. O gerador lê o processo, a data, a vara, as partes e os advogados; você confere os dados e baixa o substabelecimento e a juntada em Word ou PDF, já no papel timbrado.</p>
+    <div class="layout">
+  <div class="coluna-form">
+    <section class="bloco" aria-labelledby="t-ata">
+      <h2 id="t-ata">Ata da audiência</h2>
+      <label class="rotulo" for="ata">Texto integral da ata (copiado do PDF do PJe)</label>
+      <textarea id="ata" rows="7" spellcheck="false" placeholder="Cole aqui o texto da ata. Ex.: Em 25 de novembro de 2026, na sala de sessões..."></textarea>
+      <div class="linha-acoes">
+        <button type="button" class="btn btn-primario" id="btn-ler">Ler ata</button>
+        <button type="button" class="btn btn-sutil" id="btn-limpar">Limpar</button>
+        <span class="status" id="status-ata" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="bloco" aria-labelledby="t-proc">
+      <h2 id="t-proc">Processo</h2>
+      <div class="grade-2">
+        <div class="campo" data-campo="processo">
+          <label class="rotulo" for="processo">Número do processo</label>
+          <input id="processo" type="text" inputmode="numeric" autocomplete="off" placeholder="0000000-00.0000.5.02.0000" class="w-processo">
+          <p class="msg" aria-live="polite"></p>
+        </div>
+        <div class="campo" data-campo="data">
+          <label class="rotulo" for="data">Data (da audiência)</label>
+          <input id="data" type="date" class="w-data">
+          <p class="ajuda" id="data-extenso"></p>
+          <p class="msg" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="campo" data-campo="vara">
+        <label class="rotulo" for="vara">Vara</label>
+        <input id="vara" type="text" autocomplete="off" placeholder="21ª Vara do Trabalho de São Paulo/SP">
+        <p class="ajuda" id="vara-origem"></p>
+        <p class="msg" aria-live="polite"></p>
+      </div>
+      <div class="campo" data-campo="cidade">
+        <label class="rotulo" for="cidade">Cidade da assinatura</label>
+        <input id="cidade" type="text" autocomplete="off" class="w-cidade">
+        <p class="msg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="bloco" aria-labelledby="t-partes">
+      <h2 id="t-partes">Partes</h2>
+      <div class="campo" data-campo="clientes">
+        <p class="rotulo" id="r-clientes">Nosso cliente</p>
+        <ul class="lista-partes" id="lista-partes" aria-labelledby="r-clientes"></ul>
+        <p class="vazio" id="partes-vazio">Nenhuma parte encontrada. Leia a ata ou adicione abaixo.</p>
+        <p class="msg" aria-live="polite"></p>
+        <details class="adicionar">
+          <summary>Adicionar parte</summary>
+          <div class="linha-add">
+            <input id="nova-parte" type="text" placeholder="Nome da parte" aria-label="Nome da parte">
+            <select id="nova-parte-polo" aria-label="Polo">
+              <option value="reclamante">Reclamante</option>
+              <option value="reclamada">Reclamada</option>
+            </select>
+            <button type="button" class="btn btn-secundario" id="btn-add-parte">Adicionar</button>
+          </div>
+        </details>
+      </div>
+      <div class="campo" data-campo="adversario">
+        <label class="rotulo" for="adversario">Parte contrária</label>
+        <input id="adversario" type="text" autocomplete="off">
+        <p class="ajuda">Preenchida com o polo oposto. Com mais de uma parte: "PRIMEIRA e OUTROS".</p>
+        <p class="msg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="bloco" aria-labelledby="t-adv">
+      <h2 id="t-adv">Advogado substabelecido</h2>
+      <div class="opcoes-adv" id="opcoes-adv" role="radiogroup" aria-labelledby="t-adv"></div>
+      <div class="grade-adv">
+        <div class="campo" data-campo="advogado">
+          <label class="rotulo" for="adv-nome">Nome</label>
+          <input id="adv-nome" type="text" autocomplete="off">
+          <p class="msg" aria-live="polite"></p>
+        </div>
+        <div class="campo" data-campo="oab">
+          <label class="rotulo" for="adv-oab">OAB nº</label>
+          <input id="adv-oab" type="text" inputmode="numeric" autocomplete="off" placeholder="500.937" class="w-oab">
+          <p class="msg" aria-live="polite"></p>
+        </div>
+        <div class="campo" data-campo="uf">
+          <label class="rotulo" for="adv-uf">UF</label>
+          <input id="adv-uf" type="text" maxlength="2" autocomplete="off" placeholder="SP" class="w-uf">
+          <p class="msg" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="linha-acoes">
+        <div class="segmentado" role="group" aria-label="Tratamento do advogado">
+          <button type="button" data-genero-adv="m">ao advogado</button>
+          <button type="button" data-genero-adv="f">à advogada</button>
+        </div>
+        <button type="button" class="btn btn-sutil" id="btn-salvar-adv">Salvar nos frequentes</button>
+        <span class="status" id="status-adv" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+  </div>
+
+  <aside class="coluna-previa" aria-labelledby="t-previa">
+    <div class="previa-fixa">
+      <h2 id="t-previa">Prévia</h2>
+      <div class="baixar">
+        <button type="button" class="btn btn-primario" data-baixar="dois:docx">Baixar em Word</button>
+        <button type="button" class="btn btn-secundario" data-baixar="dois:pdf">Baixar em PDF</button>
+      </div>
+      <p class="baixar-um">
+        <span>Só um:</span>
+        <span>Substabelecimento
+          <button type="button" class="link" data-baixar="subs:docx">Word</button>·<button type="button" class="link" data-baixar="subs:pdf">PDF</button></span>
+        <span>Juntada
+          <button type="button" class="link" data-baixar="juntada:docx">Word</button>·<button type="button" class="link" data-baixar="juntada:pdf">PDF</button></span>
+      </p>
+      <p class="status" id="status-baixar" role="status" aria-live="polite"></p>
+      <div class="avisos" id="avisos" role="alert" hidden></div>
+      <article class="folha">
+        <h3>Substabelecimento</h3>
+        <div id="previa-subs"></div>
+      </article>
+      <article class="folha">
+        <h3>Juntada</h3>
+        <div id="previa-juntada"></div>
+      </article>
+    </div>
+  </aside>
+</div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2>Quem é quem</h2>
+    <p style="color:var(--mut)">No trabalhista, recursos, contrarrazões e peças da fase de conhecimento vão para o advogado sênior, que delega e revisa. No cível não há delegador: o Dr. Mateus recebe e protocola, exceto cálculos e cumprimento, que são da Elisangela.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Quem</th><th>Função</th><th>O que recebe</th></tr></thead>
+        <tbody id="ppl"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap">Prazos legais citados: ED 5 dias; RO, RR, AIRR e agravo interno no TST 8 dias (Lei 5.584/70); embargos à execução trabalhista 5 dias (CLT, art. 884); AP, AI cível, REsp, RE, AREsp, agravo interno no STJ e STF, réplica e contestação à impugnação 15 dias (CPC); RI 10 dias (Lei 9.099/95). O fatal que vale é sempre o que a publicação e o Astrea mostram.</div>
+</footer>
+
+<script>
+{
+const P={
+  G:'Gustavo Freire (sênior)',Y:'Ygor Pinheiro (júnior)',M:'Dr. Mateus',E:'Elisangela',A:'André (sócio)',
+  J:'Dra. Juliana Tchani',R:'Rui (contador)',F:'Igor Marran (financeiro)',S:'Estagiária jurídica'
+};
+const AUD='Trabalhista una, inicial ou instrução online: Gustavo. Presencial: André. Só conciliação online: Dr. Mateus. Cível, online ou presencial: Dr. Mateus.';
+const FASES=[
+  ['Postulatória','Da distribuição à defesa'],
+  ['Instrução','Provas, perícia e audiência'],
+  ['Decisória e recursal','Da sentença ao trânsito'],
+  ['Execução','Dos cálculos ao arquivamento']
+];
+/* a: áreas (T, C). ag: [tipo, título, campo Data, responsável {T,C} ou texto, área opcional] */
+const C=[
+ {k:'1.0',f:0,a:'TC',t:'Petição inicial e distribuição',id:'O ponto de partida. A agenda PI TRABALHISTA ou PI CÍVEL já nasce no fluxo quando o contrato é fechado: o advogado já está com a demanda. A publicação de distribuição só informa a vara.',ag:[['PRAZO (JÁ EXISTE)','PI TRABALHISTA ou PI CÍVEL','Já criada antes da distribuição',{T:P.G,C:P.M}],['CONCLUIR','PI TRABALHISTA ou PI CÍVEL','Concluir na distribuição',{T:P.G,C:P.M}],['AUDIÊNCIA','AUDIÊNCIA DESIGNADA (se a audiência já veio na distribuição)','Data e hora da audiência',AUD],['PRAZO','CONTATO CLIENTE AUDIÊNCIA - dd/mm (dd/mm = data da audiência)','Próxima segunda-feira, qualquer que seja a data da audiência',P.S],['PRAZO','ACOMPANHAR AUDIÊNCIA (se ainda não há audiência marcada)','Próxima segunda-feira',P.S]],at:'Trabalhista e cível: ao distribuir, conclua a agenda PI TRABALHISTA ou PI CÍVEL. Se a audiência já veio designada, são duas agendas: AUDIÊNCIA DESIGNADA, na data e hora da audiência, e CONTATO CLIENTE AUDIÊNCIA - dd/mm, da estagiária (Maria), com a data da audiência no título. Se não veio, uma agenda só: ACOMPANHAR AUDIÊNCIA, da estagiária. As agendas da estagiária vão para a próxima segunda-feira: distribuído na quarta, 09/12, a agenda fica para segunda, 14/12; distribuído numa segunda, vai para a segunda seguinte. Não crie a PI de novo. Na publicação de distribuição não há outra agenda: só conclua. Se ela trouxer qualquer determinação além da distribuição, procure o cartão do teor. A contagem dos cartões começa na emenda, 1.1.'},
+ {k:'1.1',f:0,a:'TC',n:1,t:'Emenda à inicial',id:'O juiz aponta falha na petição inicial (documento, valor da causa, pedido) e dá prazo para corrigir, sob pena de indeferimento.',ag:[['PRAZO','EMENDA INICIAL PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.G,C:P.M}],['PRAZO','SOLICITAR DOCS AO CLIENTE PARA EMENDA','Dia útil seguinte à publicação',P.S]],at:'A segunda agenda só existe se a emenda depender de documento do cliente. O fatal é o que o juiz fixar; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º).'},
+ {k:'1.2',f:0,a:'TC',t:'Gratuidade negada',id:'O juiz indefere a justiça gratuita e determina o recolhimento de custas.',ag:[['PRAZO','AI PZ dd/mm; FT dd/mm','Dia da publicação · PZ 5 dias úteis antes do fatal',P.M,'C'],['PRAZO','ANALISAR INDEFERIMENTO DE GRATUIDADE','Dia da publicação',P.G,'T']],at:'Cível: cabe agravo de instrumento (CPC, art. 1.015, V), exceto em juizado, onde não se cria a agenda e se fala com o Ygor. Trabalhista: a decisão interlocutória não é recorrível de imediato (Súmula 214 do TST), por isso não se abre AI; o sênior decide se pede reconsideração ou deixa para o recurso ordinário.'},
+ {k:'1.3',f:0,a:'TC',t:'Gratuidade com pedido de documentos',id:'O juiz pede prova de hipossuficiência: imposto de renda, extratos, carteira de trabalho, comprovante de renda.',ag:[['PRAZO','JUNTAR DOCS COMPLEMENTARES HIPO PZ dd/mm; FT dd/mm','PZ: 3 dias úteis antes do fatal',{T:P.G,C:P.M}],['PRAZO','SOLICITAR AO CLIENTE OS DOCS PEDIDOS PELO JUIZ PZ dd/mm; FT dd/mm','PZ: dia útil seguinte à publicação · FT: 1 dia útil antes do PZ do advogado',P.S]],at:'Os documentos chegam antes de o advogado começar. A FT da estagiária é sempre um dia útil antes do PZ do advogado, para que ela nunca caia antes do próprio PZ em prazos curtos.'},
+ {k:'1.4',f:0,a:'TC',t:'Tutela de urgência negada',id:'O juiz indefere o pedido de providência imediata. Decisão que nega outro pedido, sem urgência, é o cartão 3.1.',ag:[['PRAZO','AI PZ dd/mm; FT dd/mm','Dia da publicação · PZ 5 dias úteis antes do fatal',P.M,'C'],['PRAZO','AVALIAR MANDADO DE SEGURANÇA','Dia da publicação',P.G,'T']],at:'Trabalhista: contra tutela negada antes da sentença o meio é o mandado de segurança (Súmula 414, II, do TST), não o AI. O sênior decide se impetra. Um mesmo despacho pode trazer 1.2, 1.3 e 1.4 juntos: crie todas as agendas.'},
+ {k:'1.5',f:0,a:'TC',t:'Despacho que designa audiência',id:'Audiência com data, hora e modalidade. No cível costuma ser conciliação no CEJUSC; no trabalhista, una ou inicial.',ag:[['AUDIÊNCIA','Área + tipo + modalidade, ex.: RT AUD UNA PRESENCIAL','Data e hora da audiência',AUD],['PRAZO','CONTATO CLIENTE AUDIÊNCIA','30 dias úteis antes da audiência',P.S]],at:'Fórum, modalidade e link sempre na observação. No contato, registre se o cliente confirmou presença dele e das testemunhas e o nome de cada uma; depois reagende para 15, 7 e 1 dia útil antes. Se a audiência estiver a menos de 30 dias úteis, o primeiro contato é URGENTE no dia útil seguinte.'},
+ {k:'1.6',f:0,a:'TC',n:1,t:'Citação ou notificação negativa',id:'O oficial ou os Correios não localizaram o réu, e o juízo manda indicar novo endereço.',ag:[['PRAZO','INDICAR NOVO ENDEREÇO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.G,C:P.M}],['PRAZO','CONTATO CLIENTE ENDEREÇO DO RÉU','Dia útil seguinte à publicação',P.S]],at:'Pergunte ao cliente se conhece outro endereço, filial ou sócio. Pesquisa em sistemas (INFOJUD, SISBAJUD) quem pede é o advogado.'},
+ {k:'1.7',f:0,a:'TC',n:1,t:'Contestação juntada: prazo para réplica',id:'O réu contestou e o juízo abre prazo para o autor se manifestar sobre a defesa e os documentos.',ag:[['PRAZO','RÉPLICA PZ dd/mm; FT dd/mm','PZ: 3 dias úteis antes do fatal',P.M,'C'],['NENHUMA','Trabalhista: não crie agenda pela publicação','O prazo vem na ata de audiência','Quem confere as atas já agenda',  'T']],at:'Trabalhista: o prazo de réplica é dado em ata de audiência, e quem confere as atas todos os dias já marca o prazo. Se a publicação repetir esse prazo, confira se a agenda existe e só conclua. Cível: 15 dias (CPC, arts. 350 e 351); como o prazo chega no cível ainda está sendo confirmado.'},
+ {k:'2.1',f:1,a:'C',n:1,t:'Especificação de provas',id:'O juiz manda as partes dizerem que provas pretendem produzir, ou apresentar rol de testemunhas. Só no cível.',ag:[['PRAZO','ESPECIFICAR PROVAS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.M],['PRAZO','SOLICITAR ROL DE TESTEMUNHAS AO CLIENTE','Dia útil seguinte à publicação',P.S]],at:'Peça ao cliente nome completo, CPF, endereço e telefone de cada testemunha e registre nos comentários. No trabalhista não há este cartão: as testemunhas vão à audiência independentemente de intimação, o que evita atraso e desistência.'},
+ {k:'2.2',f:1,a:'TC',t:'Agendamento de perícia',id:'O juízo designa perícia (insalubridade, periculosidade, médica, contábil, engenharia) com data, hora e local.',ag:[['AUDIÊNCIA','PERÍCIA + tipo','Data e hora da perícia',P.A+', só para controle'],['PRAZO','CONTATO CLIENTE PERÍCIA','10 dias úteis antes da perícia',P.S],['PRAZO','COMUNICAR ELLEN','5 dias úteis antes da perícia',P.S]],at:'Endereço na observação. Ao cliente: comparecer, descrever as atividades e o local de trabalho; se médica, levar todos os documentos médicos. Na terceira agenda, verifique se a Ellen foi contratada e avisada pelo perito; se não, mande e-mail pedindo que compareça.'},
+ {k:'2.3',f:1,a:'TC',t:'Indicar quesitos e assistentes',id:'O juiz manda as partes indicarem quesitos e assistente técnico para a perícia.',ag:[['PRAZO','SOLICITAR QUESITOS E ASSISTENTES','Dia da publicação',P.S],['PRAZO','INDICAR QUESITOS E ASSISTENTES PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.Y,C:P.M}]],at:'Sem prazo fixado pelo juiz, 5 dias (CPC, art. 218, § 3º). Perícia médica: jamais pedir quesitos e assistente sem a aprovação do Dr. André. Se ele vetar, quesitos genéricos e sem assistente.'},
+ {k:'2.4',f:1,a:'TC',t:'Laudo pericial juntado',id:'O perito entregou o laudo e o juízo abre prazo para as partes se manifestarem.',ag:[['PRAZO','SOLICITAR QUESITOS DE IMPUGNAÇÃO ELLEN PZ dd/mm; FT dd/mm','PZ: dia útil seguinte · FT: 3 dias úteis antes do fatal',P.S],['PRAZO','IMPUGNAÇÃO AO LAUDO PZ dd/mm; FT dd/mm','PZ: a FT da agenda da Ellen',{T:P.Y,C:P.M}]],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). Se a Ellen não atuou no processo, crie só a segunda agenda, com PZ 3 dias úteis antes do fatal.'},
+ {k:'2.5',f:1,a:'TC',n:1,t:'Audiência redesignada ou cancelada',id:'O juízo muda a data, a hora ou a modalidade de uma audiência já agendada, ou a cancela.',ag:[['AUDIÊNCIA','EDITAR A AGENDA DA AUDIÊNCIA COM OS NOVOS DADOS','Nova data e hora',AUD]],at:'Não crie agenda nova nem apague a antiga: edite a agenda da audiência com a nova data, hora e modalidade, e registre nos comentários a publicação que mudou. Se for cancelamento sem nova data, comente a agenda e fale com o Ygor, que decide o que fazer com ela. Se mudou a modalidade, confira o responsável.'},
+ {k:'2.6',f:1,a:'TC',n:1,t:'Razões finais ou memoriais',id:'Encerrada a instrução, o juízo abre prazo para alegações finais escritas.',ag:[['PRAZO','RF PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). No cível, confira se o prazo do autor corre primeiro.'},
+ {k:'2.7',f:1,a:'TC',n:1,t:'Manifestação genérica (coringa)',id:'"Manifeste-se a parte autora em X dias" sobre petição, documento ou ofício que não se encaixa em outro cartão.',ag:[['PRAZO','MANIFESTAÇÃO + assunto em poucas palavras PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'Copie na observação o trecho do teor que determina a manifestação. Fase de execução: o responsável é Ygor no trabalhista e Elisangela no cível. Use o coringa e avise o Ygor no mesmo dia, para ele dizer se o teor merece cartão próprio.'},
+ {k:'3.1',f:2,a:'TC',t:'Decisão interlocutória',id:'O juiz decide uma questão no meio do processo, sem encerrá-lo: nega pedido nosso, concede o da outra parte, organiza o processo.',ag:[['PRAZO','CIÊNCIA E PROVIDÊNCIA - PUBLICAÇÃO DE DECISÃO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal · FT: o prazo da decisão; sem prazo na decisão, 5 dias úteis da publicação',{T:P.G,C:P.M}]],at:'O título sempre leva PZ e FT. Se a decisão não fixar prazo, o fatal é de 5 dias (CPC, art. 218, § 3º). Toda interlocutória, cível ou trabalhista, gera só esta agenda. A providência é do advogado: embargos, agravo, cumprimento ou nada. Se couber recurso, ele mesmo abre a agenda.'},
+ {k:'3.2',f:2,a:'TC',t:'Sentença (de mérito ou sem mérito)',id:'Qualquer sentença: julga os pedidos, extingue sem mérito, arquiva por ausência. Não importa o tipo, a conduta é a mesma: ED e o recurso cabível.',ag:[['PRAZO','ED PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (5 dias)',{T:P.G,C:P.M}],['PRAZO','RO PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (8 dias)',P.G,'T'],['PRAZO','AP PZ dd/mm; FT dd/mm ou RI PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (AP 15 dias, RI 10 dias)',P.M,'C'],['PRAZO','LIQUIDAR SENTENÇA','15 dias úteis depois da publicação',P.R,'T'],['PRAZO','VERIFICAR TRÂNSITO E INICIAR CUMPRIMENTO','20 dias úteis depois da publicação',P.Y,'T']],at:'Não se cria agenda de "análise de sentença": já se marcam o ED e o recurso. Cível: juizado gera RI, vara comum gera AP; na dúvida sobre o rito, pergunte ao Ygor. Se o advogado entender que não cabe recurso, ele comenta e cancela.'},
+ {k:'3.3',f:2,a:'TC',t:'Sentença homologatória de acordo',id:'O juiz homologa o acordo entre as partes, com valor, parcelas e datas de vencimento.',ag:[['PRAZO','CONFERIR PAGTO PARCELA n/N + valor','2 dias úteis depois de cada vencimento (uma agenda por parcela)',P.F],['PRAZO','INFORMAR CLIENTE TERMOS DO ACORDO','Dia útil seguinte à publicação',P.S]],at:'Na observação: valor total, número de parcelas, multa por atraso e conta de depósito. Parcela não paga vira manifestação de inadimplemento: o financeiro avisa o Ygor (trabalhista) ou a Elisangela (cível).'},
+ {k:'3.4',f:2,a:'TC',t:'Acórdão',id:'O tribunal (TRT, TJ ou turma recursal) julga o recurso ordinário, a apelação ou o recurso inominado.',ag:[['PRAZO','ED PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (5 dias)',{T:P.G,C:P.M}],['PRAZO','RR PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (8 dias)',P.G,'T'],['PRAZO','RESP PZ dd/mm; FT dd/mm ou RE PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (15 dias)',P.M,'C'],['PRAZO','VERIFICAR SE HÁ CUMP. PROVISÓRIO DE SENTENÇA','9 dias úteis depois da publicação',P.Y,'T'],['PRAZO','VERIFICAR TRÂNSITO E INICIAR CUMPRIMENTO','16 dias úteis depois da publicação',P.E,'C']],at:'Contra acórdão de turma recursal de juizado só cabe RE, não REsp. As agendas de cumprimento não são recursais e não levam PZ e FT.'},
+ {k:'3.5',f:2,a:'TC',t:'Decisão que nega seguimento ao recurso',id:'O tribunal de origem não admite o recurso que interpusemos: a decisão de RR no trabalhista, a de REsp ou RE no cível.',ag:[['PRAZO','ED PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (5 dias)',{T:P.G,C:P.M}],['PRAZO','AIRR PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (8 dias)',P.G,'T'],['PRAZO','ARESP PZ dd/mm; FT dd/mm ou ARE PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (15 dias)',P.M,'C']],at:'Trabalhista: agravo de instrumento em recurso de revista, 8 dias (CLT, art. 897, b). Cível: agravo em REsp ou em RE, 15 dias (CPC, art. 1.042).'},
+ {k:'3.6',f:2,a:'TC',n:1,t:'Decisão de agravo (AIRR, AREsp, ARE)',id:'O relator, no TST, no STJ ou no STF, decide sozinho o agravo que interpusemos e nega provimento.',ag:[['PRAZO','ED PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (5 dias)',{T:P.G,C:P.M}],['PRAZO','AGRAVO INTERNO PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'Prazo do agravo interno: 8 dias no TST e 15 dias no STJ e no STF (CPC, art. 1.021). Vale o fatal que a publicação e o Astrea mostram.'},
+ {k:'3.7',f:2,a:'TC',t:'Contrarrazões',id:'A outra parte recorreu e o juízo abre prazo para responder ao recurso.',ag:[['PRAZO','CONTRARRAZÕES + sigla PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'O fatal acompanha o recurso respondido: ED 5, RO 8, RR 8, AIRR 8, agravo interno no TST 8, RI 10, AP 15, AI cível 15, REsp, RE, AREsp e agravo interno no STJ e STF 15 dias. Exemplo: CONTRARRAZÕES RO PZ 12/09; FT 18/09.'},
+ {k:'4.1',f:3,a:'T',t:'Manifestação de cálculos',id:'Decisão definitiva; o juízo abre prazo para as partes se manifestarem sobre os cálculos.',ag:[['PRAZO','ELABORAR SUBSÍDIOS DE CÁLCULOS PZ dd/mm; FT dd/mm','PZ: dia útil seguinte · FT: 2 dias úteis antes do fatal',P.R],['PRAZO','MANIFES CÁLCULOS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.Y]],at:'O contador entrega no dia em que o advogado começa.'},
+ {k:'4.2',f:3,a:'C',t:'Manifestação de cálculos',id:'Mesmo teor, em processo cível. Não há etapa do contador.',ag:[['PRAZO','MANIFES CÁLCULOS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.E]],at:'Não é do Dr. Mateus. O contador externo atua só no trabalhista.'},
+ {k:'4.3',f:3,a:'TC',n:1,t:'Embargos à execução ou impugnação ao cumprimento',id:'O devedor se defende na execução e o juízo abre prazo para resposta.',ag:[['PRAZO','RESPOSTA EMBARGOS À EXECUÇÃO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.Y,'T'],['PRAZO','RESPOSTA IMPUGNAÇÃO AO CUMPRIMENTO PZ dd/mm; FT dd/mm','PZ: 3 dias úteis antes do fatal',P.E,'C']],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). Se a impugnação discutir valores, no trabalhista crie também ELABORAR SUBSÍDIOS DE CÁLCULOS para o Rui, como no 4.1.'},
+ {k:'4.4',f:3,a:'TC',n:1,t:'Resultado de SISBAJUD ou penhora',id:'O juízo informa bloqueio de valores, penhora de bens ou resultado negativo das pesquisas.',ag:[['PRAZO','MANIFESTAÇÃO PENHORA + positiva ou negativa PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.Y,C:P.E}]],at:'Na observação: valor bloqueado ou bem penhorado. Resultado negativo: o responsável pede novas medidas (RENAJUD, INFOJUD, desconsideração). Sem prazo fixado, use 5 dias.'},
+ {k:'4.5',f:3,a:'TC',t:'Expedição de alvará',id:'O juízo comunica a expedição de alvará ou transferência para levantamento de valor.',ag:[['PRAZO','ACOMPANHAR CRÉDITO EM CONTA + valor (Liquidação ou Crédito Parcial)','5 dias úteis depois da publicação',P.F]],at:'Informe se o crédito dá quitação ou é parcial. Dando quitação, a pasta é encerrada com êxito e o financeiro agenda o repasse e a prestação de contas.'},
+ {k:'4.6',f:3,a:'TC',t:'Manifestar sobre pagamento',id:'O juízo pede que o credor diga se o depósito da outra parte corresponde ao devido.',ag:[['PRAZO','CONFERIR PAGTO E SANEAR O FEITO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.Y,C:P.E}]],at:'Conteúdo é do responsável: valor correto, indicar dados bancários do Itaú; valor a menor, executar a diferença (diferenças abaixo de R$ 300,00 são desconsideradas).'},
+ {k:'4.7',f:3,a:'TC',t:'Parcelamento do art. 916 do CPC',id:'O devedor pediu para depositar 30% e parcelar o restante, e o juízo deferiu ou abriu vista.',ag:[['PRAZO','MANIFESTAÇÃO PARCELAMENTO 916 PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.Y,C:P.E}]],at:'Conteúdo do responsável: levantar os 30% e pedir as parcelas na conta do escritório. Sem o depósito dos 30%, discordar e pedir SISBAJUD com urgência.'},
+ {k:'4.8',f:3,a:'TC',t:'Arquivamento ou extinção da execução',id:'O processo foi arquivado ou a execução extinta. Em regra, é a última publicação.',ag:[['PRAZO','CIÊNCIA ARQUIVAMENTO/EXTINÇÃO','5 dias úteis depois da publicação',P.S]],at:'Confira se o pagamento entrou e se a pasta está encerrada no sistema. Se não, fale com o Ygor antes de dar ciência.'},
+ {k:'C.1',f:4,a:'TC',n:1,t:'Decisão fora do fluxo (coringa)',id:'A publicação traz uma decisão ou determinação que não está em nenhum cartão, ou você não sabe que fluxo seguir.',ag:[['PRAZO','CIÊNCIA E PROVIDÊNCIA - URGENTE','Dia da publicação',{T:P.G+'; na execução, '+P.Y,C:P.M+'; na execução, '+P.E}]],at:'Não force o encaixe em outro cartão. Abra esta agenda para o advogado no mesmo dia e copie na observação o trecho que gerou a dúvida. Se a publicação trouxer prazo, acrescente o FT ao título: CIÊNCIA E PROVIDÊNCIA - URGENTE - FT dd/mm. Avise o Ygor para ele dizer se o teor merece cartão próprio.'},
+ {k:'E.1',f:4,a:'T',t:'Etiqueta roxa C/ Juliana Tchani',id:'Execuções trabalhistas repassadas trazem a etiqueta roxa abaixo do nome das partes. Ela se sobrepõe a todos os cartões.',ag:[['PRAZO','CIÊNCIA E PROVIDÊNCIA','Dia útil seguinte à publicação',P.J]],at:'Não leia o teor e não crie outra agenda. Sem PZ e FT no título. Você nunca coloca nem retira a etiqueta.'}
+];
+const PPL=[
+ ['André','Sócio','Audiências trabalhistas presenciais de una, inicial e instrução. Perícias, só para controle. Aprova quesitos médicos.'],
+ ['Gustavo Freire','Advogado sênior trabalhista, delegador e revisor','Recursos, contrarrazões e peças da fase de conhecimento do trabalhista. Audiências trabalhistas online de una, inicial e instrução.'],
+ ['Dr. Mateus','Advogado cível e pleno trabalhista','Todo o cível, exceto cálculos e cumprimento. Audiências cíveis e conciliações trabalhistas online. No trabalhista, só o que o delegador repassa.'],
+ ['Ygor Pinheiro','Advogado júnior trabalhista','Execução trabalhista, quesitos e impugnação ao laudo trabalhista. Ponto único de dúvida.'],
+ ['Elisangela','Advogada','Cálculos e cumprimento de sentença do cível.'],
+ ['Dra. Juliana Tchani','Fluxo extraordinário','Só processos com a etiqueta roxa.'],
+ ['Rui','Contador externo','Liquidação e subsídios de cálculos, só no trabalhista.'],
+ ['Igor Marran','Financeiro','Crédito em conta, parcelas de acordo e repasse ao cliente.'],
+ ['Ellen','Assistente técnica pericial (externa)','Não recebe agenda: é acionada por e-mail pela estagiária.'],
+ ['Estagiária jurídica','Você','Publicações, contato com o cliente, solicitações de documentos e ciência de arquivamento.']
+];
+let area='todas',q='',sel='';
+const $=s=>document.querySelector(s);
+const fits=c=>area==='todas'||c.a.includes(area);
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const match=c=>!q||norm(c.k+' '+c.t+' '+c.id+' '+c.at+' '+c.ag.map(g=>g[1]).join(' ')).includes(norm(q));
+const resp=(r)=>typeof r==='string'?r:area==='T'?r.T:area==='C'?r.C:'Trabalhista: '+r.T+' · Cível: '+r.C;
+const agHTML=g=>{if(g[4]&&area!=='todas'&&g[4]!==area)return '';const ty=g[0]==='AUDIÊNCIA'?'aud':g[0]==='NENHUMA'?'none':'';const only=g[4]&&area==='todas'?(g[4]==='T'?' (só trabalhista)':' (só cível)'):'';return `<div class="ag"><span class="ty ${ty}">${g[0]}</span><div class="tt">${g[1]}${only}</div><div class="kv">Campo Data: <b>${g[2]}</b></div><div class="kv">Responsável: <b>${resp(g[3])}</b></div></div>`};
+const lbl=a=>a==='TC'?'Trabalhista e cível':a==='T'?'Trabalhista':'Cível';
+const card=c=>`<article class="c${sel===c.k?' hit':''}" id="c-${c.k.replace('.','-')}"><div class="ch"><span class="code">${c.k}</span><h3>${c.t}${c.n?'<span class="new">novo</span>':''}</h3><span class="areas">${lbl(c.a)}</span></div><p class="id"><b>Como identificar.</b> ${c.id}</p>${c.ag.length?c.ag.map(agHTML).join(''):'<div class="ag"><span class="ty none">NENHUMA</span><div class="tt">Sem agenda</div></div>'}<div class="at">${c.at}</div></article>`;
+function renderMap(){
+  const z=FASES.map((f,i)=>`<div class="zone"><h3>${f[0]}</h3><small>${f[1]}</small><div class="track">${C.filter(c=>c.f===i).map(c=>`<button class="st${fits(c)&&match(c)?'':' off'}${sel===c.k?' on':''}" data-k="${c.k}"><b>${c.k}</b><span>${c.t}</span></button>`).join('')}</div></div>`).join('');
+  $('#map').innerHTML=z+`<div class="zone extra"><span class="tag" style="background:var(--route)">NÃO ACHOU O CARTÃO?</span><button class="st" data-k="C.1"><b>C.1</b><span>Ciência e providência urgente</span></button><span class="tag">C/ JULIANA TCHANI</span><button class="st" data-k="E.1"><b>E.1</b><span>Etiqueta roxa vence tudo</span></button></div>`;
+}
+function renderList(){
+  let n=0;
+  const html=FASES.concat([['Coringa e fluxo extraordinário','Quando nenhum cartão serve, e quando a etiqueta roxa manda']]).map((f,i)=>{const cs=C.filter(c=>c.f===i&&fits(c)&&match(c));n+=cs.length;return cs.length?`<div class="phase"><h2 style="margin:0">${f[0]}</h2><span>${f[1]}</span></div><div class="cards">${cs.map(card).join('')}</div>`:''}).join('');
+  $('#list').innerHTML=html||'<p class="empty">Nenhum cartão para essa busca. Abra CIÊNCIA E PROVIDÊNCIA - URGENTE para o advogado (cartão C.1).</p>';
+  $('#cnt').textContent=n+' de '+C.length+' cartões';
+}
+function render(){renderMap();renderList()}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{area=b.dataset.a;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));
+$('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;sel=b.dataset.k;q='';$('#q').value='';const c=C.find(x=>x.k===sel);if(!fits(c)){area='todas';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.a==='todas')))}render();const el=document.getElementById('c-'+sel.replace('.','-'));if(el)el.scrollIntoView({block:'start'});try{history.replaceState(null,'','#c-'+sel.replace('.','-'))}catch(_){}});
+$('#ppl').innerHTML=PPL.map(p=>`<tr><td data-l="Quem"><b>${p[0]}</b></td><td data-l="Função">${p[1]}</td><td data-l="Recebe">${p[2]}</td></tr>`).join('');
+/* calculadora */
+const PECAS=[['ED',3,1],['RO',3,1],['RR',3,1],['AP',3,1],['RI',3,1],['AI',5,1],['RESP',3,1],['RE',3,1],['AIRR',3,1],['ARESP',3,1],['AGRAVO INTERNO',3,1],['CONTRARRAZÕES RO',3,1],['CONTRARRAZÕES AP',3,1],['CIÊNCIA E PROVIDÊNCIA - PUBLICAÇÃO DE DECISÃO',2,0],['RÉPLICA',3,0],['EMENDA INICIAL',2,0],['ESPECIFICAR PROVAS',2,0],['INDICAR QUESITOS E ASSISTENTES',2,0],['IMPUGNAÇÃO AO LAUDO',3,0],['RF',2,0],['JUNTAR DOCS COMPLEMENTARES HIPO',3,0],['MANIFES CÁLCULOS',2,0],['CONFERIR PAGTO E SANEAR O FEITO',2,0],['RESPOSTA EMBARGOS À EXECUÇÃO',2,0],['RESPOSTA IMPUGNAÇÃO AO CUMPRIMENTO',3,0],['MANIFESTAÇÃO',2,0]];
+$('#cp').innerHTML=PECAS.map((p,i)=>`<option value="${i}">${p[0]} · ${p[1]} dias úteis de folga${p[2]?' · recurso':''}</option>`).join('');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dm=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const parse=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+const util=d=>d.getDay()!==0&&d.getDay()!==6;
+const shift=(d,n)=>{const x=new Date(d);const s=n<0?-1:1;let k=Math.abs(n);while(k>0){x.setDate(x.getDate()+s);if(util(x))k--}return x};
+const today=new Date();today.setHours(0,0,0,0);
+let pub=new Date(today);while(!util(pub))pub.setDate(pub.getDate()+1);
+$('#cd').value=iso(pub);$('#cf').value=iso(shift(pub,8));$('#cp').value='1';
+function calc(){
+  const fv=$('#cf').value;if(!fv){$('#ct').textContent='Informe o prazo fatal';$('#cx').textContent='';return}
+  const p=PECAS[+$('#cp').value],ft=parse(fv);let pz=shift(ft,-p[1]);
+  const urg=pz<=today;if(urg){pz=shift(today,1)}
+  const t=(urg?'URGENTE ':'')+p[0]+' PZ '+dm(pz)+'; FT '+dm(ft);
+  $('#ct').textContent=t;
+  const dv=$('#cd').value;
+  $('#cx').textContent='Campo Data: '+(p[2]?(dv?dm(parse(dv))+' (dia da publicação, regra 3)':'dia da publicação'):dm(pz)+' (o PZ)')+(urg?' · o PZ já passou: próximo dia útil e URGENTE no título.':'');
+}
+['cf','cp','cd'].forEach(i=>$('#'+i).addEventListener('input',calc));
+$('#cc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#ct').textContent);$('#cm').textContent='Título copiado.'}catch(_){$('#cm').textContent='Não foi possível copiar: selecione o título e copie.'}});
+const h=location.hash.match(/^#c-(\w)-(\d)$/);if(h){sel=h[1]+'.'+h[2]}
+render();calc();
+if(sel){const el=document.getElementById('c-'+sel.replace('.','-'));if(el)el.scrollIntoView({block:'start'})}
+}
+</script>
+<script>
+(async () => {
+'use strict';
+let dados;
+try {
+  const r = await fetch('subs-modelos.json');
+  if (!r.ok) throw new Error(String(r.status));
+  dados = await r.json();
+} catch (e) {
+  const s = document.getElementById('status-ata');
+  if (s) s.textContent = 'Não consegui carregar os modelos do substabelecimento. Recarregue a página.';
+  return;
+}
+const MODELOS = dados.MODELOS;
+const RECURSOS_PDF = dados.RECURSOS_PDF;
+// ---- normalizar.js
+// Limpeza do texto colado da ata (cópia/OCR do PDF do PJe).
+// Gera duas versões: as linhas originais (para o cabeçalho, onde a quebra de
+// linha delimita o campo) e o texto "plano", com espaços e quebras unificados
+// (para o corpo, onde nomes e números da OAB quebram no meio).
+
+/** Remove acentos e cedilha, mantendo o resto do texto. */
+function semAcento(texto) {
+  return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+/** Chave de comparação: sem acento, maiúscula, espaços únicos, sem pontuação final. */
+function chaveNome(nome) {
+  return semAcento(nome).toUpperCase().replace(/\s+/g, ' ').replace(/[\s,.;]+$/, '').trim();
+}
+
+/** Espaços múltiplos viram um só; tira espaços nas pontas. */
+function compactarEspacos(texto) {
+  return String(texto ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Prepara a ata para a extração.
+ * @param {string} bruto texto colado pelo usuário
+ * @returns {{linhas: string[], plano: string}}
+ */
+function normalizarAta(bruto) {
+  const texto = String(bruto ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[   \t]/g, ' ')
+    .replace(/[​-‍﻿]/g, '');
+  const linhas = texto.split('\n').map((l) => l.replace(/ +/g, ' ').trim());
+  const plano = compactarEspacos(texto);
+  return { linhas, plano };
+}
+
+// ---- regras.js
+// Regras de negócio puras (sem DOM): datas, gênero, OAB, CNJ, vara, nomes
+// e a montagem dos valores que entram nos marcadores {{...}} dos modelos.
+
+const MESES = [
+  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+];
+
+/** Advogado que assina os dois documentos (fixo nos modelos). */
+const ASSINANTE = { nome: 'ANDRÉ LUIS DE SOUZA', oab: '284388', uf: 'SP' };
+
+const CIDADE_PADRAO = 'São Paulo';
+
+// ---------------------------------------------------------------- datas
+
+/** Número do mês (1-12) a partir do nome, com ou sem acento. */
+function numeroMes(nome) {
+  const alvo = semAcento(nome).toLowerCase();
+  const i = MESES.findIndex((m) => semAcento(m) === alvo);
+  return i < 0 ? null : i + 1;
+}
+
+/** Confere se dia/mês/ano formam uma data real. */
+function dataValida(d) {
+  if (!d) return false;
+  const { dia, mes, ano } = d;
+  if (![dia, mes, ano].every(Number.isInteger)) return false;
+  const dt = new Date(Date.UTC(ano, mes - 1, dia));
+  return dt.getUTCFullYear() === ano && dt.getUTCMonth() === mes - 1 && dt.getUTCDate() === dia;
+}
+
+/** {dia:1, mes:12, ano:2026} → "1º de dezembro de 2026". */
+function dataPorExtenso(d) {
+  if (!dataValida(d)) return '';
+  const dia = d.dia === 1 ? '1º' : String(d.dia);
+  return `${dia} de ${MESES[d.mes - 1]} de ${d.ano}`;
+}
+
+/** {dia, mes, ano} ↔ "aaaa-mm-dd" (valor do <input type="date">). */
+function dataParaIso(d) {
+  if (!dataValida(d)) return '';
+  const p = (n, t) => String(n).padStart(t, '0');
+  return `${p(d.ano, 4)}-${p(d.mes, 2)}-${p(d.dia, 2)}`;
+}
+function isoParaData(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? ''));
+  if (!m) return null;
+  const d = { dia: +m[3], mes: +m[2], ano: +m[1] };
+  return dataValida(d) ? d : null;
+}
+
+// ---------------------------------------------------------------- processo (CNJ)
+
+const RE_CNJ = /^(\d{7})-(\d{2})\.(\d{4})\.(\d)\.(\d{2})\.(\d{4})$/;
+
+/** Valida o dígito verificador do número CNJ (módulo 97, Res. CNJ 65/2008). */
+function cnjValido(numero) {
+  const m = RE_CNJ.exec(String(numero ?? '').trim());
+  if (!m) return false;
+  const [, seq, dv, ano, j, tr, origem] = m;
+  const base = BigInt(seq + ano + j + tr + origem + '00');
+  return 98n - (base % 97n) === BigInt(dv);
+}
+
+/** Partes do número CNJ, ou null se o formato não bate. */
+function partesCnj(numero) {
+  const m = RE_CNJ.exec(String(numero ?? '').trim());
+  if (!m) return null;
+  return { justica: m[4], trt: m[5], origem: m[6] };
+}
+
+// ---------------------------------------------------------------- OAB
+
+/** "500937", "500.937" → "500.937". */
+function formatarOab(numero) {
+  const d = String(numero ?? '').replace(/\D/g, '');
+  if (!d) return '';
+  return d.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/** Só os dígitos da OAB. */
+function digitosOab(numero) {
+  return String(numero ?? '').replace(/\D/g, '');
+}
+
+/** O advogado indicado é o próprio assinante? (bloqueia a geração) */
+function ehAssinante(adv) {
+  if (!adv) return false;
+  if (digitosOab(adv.oab) === ASSINANTE.oab) return true;
+  return chaveNome(adv.nome) === chaveNome(ASSINANTE.nome);
+}
+
+// ---------------------------------------------------------------- gênero
+
+const RE_PJ_MASC = /^(BANCO|CONDOMINIO|MUNICIPIO|INSTITUTO)\b/;
+const RE_PJ_FEM =
+  /(?:^|[^A-Z0-9])(LTDA|EIRELI|S\/A|S\.A\.?|SA|ME|EPP|CIA|COMPANHIA|ASSOCIACAO|COOPERATIVA|FUNDACAO|EMPRESA)(?=[^A-Z0-9]|$)/;
+
+/** Primeiro nome terminado em "A" → feminino. */
+function generoPessoa(nome) {
+  const primeiro = semAcento(nome).toUpperCase().trim().split(/\s+/)[0] || '';
+  return /A$/.test(primeiro) ? 'f' : 'm';
+}
+
+/**
+ * Gênero gramatical de uma parte ("já qualificado/qualificada").
+ * Pessoa jurídica com prefixo masculino (BANCO, CONDOMÍNIO...) vence o sufixo
+ * (BANCO X S.A. → "o banco"); depois sufixos femininos (LTDA, EIRELI...);
+ * senão, regra da pessoa física.
+ */
+function generoParte(nome) {
+  const s = semAcento(nome).toUpperCase().trim();
+  if (RE_PJ_MASC.test(s)) return 'm';
+  if (RE_PJ_FEM.test(s)) return 'f';
+  return generoPessoa(s);
+}
+
+// ---------------------------------------------------------------- nomes e concordância
+
+/** ["A"] → "A"; ["A","B"] → "A e B"; ["A","B","C"] → "A, B e C". */
+function juntarNomes(nomes) {
+  const l = nomes.map(compactarEspacos).filter(Boolean);
+  if (l.length <= 1) return l[0] || '';
+  return `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
+}
+
+/** Parte contrária: uma → o nome; várias → "PRIMEIRA e OUTROS". */
+function textoAdversario(nomes) {
+  const l = nomes.map(compactarEspacos).filter(Boolean);
+  if (l.length === 0) return '';
+  return l.length === 1 ? l[0] : `${l[0]} e OUTROS`;
+}
+
+/** "qualificado(a)(s)": plural feminino só se todos forem femininos. */
+function textoQualificado(generos) {
+  const plural = generos.length > 1;
+  const fem = generos.length > 0 && generos.every((g) => g === 'f');
+  return 'qualificad' + (fem ? 'a' : 'o') + (plural ? 's' : '');
+}
+
+function textoAoAdvogado(genero) {
+  return genero === 'f' ? 'à advogada' : 'ao advogado';
+}
+function textoInscrito(genero) {
+  return genero === 'f' ? 'inscrita' : 'inscrito';
+}
+
+// ---------------------------------------------------------------- vara
+
+/** UF da sede do TRT. O escritório atua só no TRT2 e no TRT15 (ambos SP). */
+function ufPorTrt(trt) {
+  return trt === '02' || trt === '15' ? 'SP' : '';
+}
+
+/** "21" → "21ª"; vazio → "___ª" (marca de pendência). */
+function ordinalVara(numero) {
+  const n = String(numero ?? '').replace(/\D/g, '');
+  return n ? `${Number(n)}ª` : '___ª';
+}
+
+/** Monta "21ª Vara do Trabalho de São Paulo/SP" ou "Vara do Trabalho de Itu/SP". */
+function montarVara({ numero, cidade, uf, unica }) {
+  const c = compactarEspacos(cidade) || '___';
+  const sufixo = uf ? `/${uf}` : '/___';
+  const prefixo = unica ? '' : `${ordinalVara(numero)} `;
+  return `${prefixo}Vara do Trabalho de ${c}${sufixo}`;
+}
+
+/**
+ * Regra do TRT2: código de origem 0001–0090 é a Nª Vara da capital.
+ * @returns {string|null}
+ */
+function varaPorCodigo(processo) {
+  const p = partesCnj(processo);
+  if (!p || p.justica !== '5' || p.trt !== '02') return null;
+  const codigo = Number(p.origem);
+  if (codigo < 1 || codigo > 90) return null;
+  return montarVara({ numero: codigo, cidade: 'São Paulo', uf: 'SP' });
+}
+
+/** A vara ainda tem lacuna para o usuário completar? */
+function varaPendente(vara) {
+  return !compactarEspacos(vara) || /_/.test(vara);
+}
+
+// ---------------------------------------------------------------- arquivos
+
+/** Remove o que o Windows não aceita em nome de arquivo. */
+function nomeArquivoSeguro(nome) {
+  return compactarEspacos(String(nome ?? '').replace(/[\\/:*?"<>|]/g, ' ').replace(/[\x00-\x1f]/g, ''))
+    .replace(/[. ]+$/, '');
+}
+
+/** Nome curto do(s) cliente(s) para o arquivo: "PRIMEIRO e outros". */
+function clienteParaArquivo(nomes) {
+  const l = nomes.map(compactarEspacos).filter(Boolean);
+  if (l.length === 0) return '';
+  return l.length === 1 ? l[0] : `${l[0]} e outros`;
+}
+
+function nomesDosArquivos(estado) {
+  const base = `${clienteParaArquivo(estado.clientes.map((c) => c.nome))} - ${compactarEspacos(estado.processo)}`;
+  return {
+    subs: nomeArquivoSeguro(`Substabelecimento - ${base}`) + '.docx',
+    juntada: nomeArquivoSeguro(`Juntada de substabelecimento - ${base}`) + '.docx',
+  };
+}
+
+// ---------------------------------------------------------------- estado → marcadores
+
+/**
+ * Estado do formulário:
+ * {
+ *   processo: string, data: {dia,mes,ano}|null, cidade: string, vara: string,
+ *   clientes: [{nome, genero}], adversario: string,
+ *   advogado: {nome, oab, uf, genero}
+ * }
+ */
+function validarEstado(e) {
+  const erros = [];
+  const add = (campo, mensagem) => erros.push({ campo, mensagem });
+  const processo = compactarEspacos(e.processo);
+  if (!processo) add('processo', 'Informe o número do processo.');
+  else if (!partesCnj(processo)) add('processo', 'O número do processo não está no formato 0000000-00.0000.0.00.0000.');
+  if (!dataValida(e.data)) add('data', 'Informe a data.');
+  if (!compactarEspacos(e.cidade)) add('cidade', 'Informe a cidade da assinatura.');
+  if (varaPendente(e.vara)) add('vara', 'Confira a vara: o campo ainda tem lacunas (___).');
+  if (!e.clientes?.length || e.clientes.some((c) => !compactarEspacos(c.nome))) add('clientes', 'Escolha o cliente.');
+  if (!compactarEspacos(e.adversario)) add('adversario', 'Informe a parte contrária.');
+  const a = e.advogado || {};
+  if (!compactarEspacos(a.nome)) add('advogado', 'Informe o nome do advogado substabelecido.');
+  if (!digitosOab(a.oab)) add('oab', 'Informe o número da OAB do advogado substabelecido.');
+  if (!/^[A-Z]{2}$/.test(String(a.uf ?? '').trim().toUpperCase())) add('uf', 'Informe a UF da OAB (duas letras).');
+  if (ehAssinante(a)) add('advogado', 'O substabelecido não pode ser o próprio Dr. André Luis de Souza, que assina o documento.');
+  return erros;
+}
+
+/** Avisos que não bloqueiam (ex.: dígito do CNJ não confere). */
+function avisosEstado(e) {
+  const avisos = [];
+  const processo = compactarEspacos(e.processo);
+  if (partesCnj(processo) && !cnjValido(processo)) {
+    avisos.push({ campo: 'processo', mensagem: 'O dígito verificador do processo não confere. Confira o número.' });
+  }
+  return avisos;
+}
+
+/** Valores de cada marcador {{...}}, já no texto final. */
+function montarValores(e) {
+  const nomes = e.clientes.map((c) => compactarEspacos(c.nome));
+  const generos = e.clientes.map((c) => c.genero);
+  const a = e.advogado;
+  const vara = compactarEspacos(e.vara);
+  return {
+    PROCESSO: compactarEspacos(e.processo),
+    DATA: dataPorExtenso(e.data),
+    CIDADE: compactarEspacos(e.cidade),
+    VARA: vara,
+    VARA_MAIUSC: vara.toLocaleUpperCase('pt-BR'),
+    CLIENTE: juntarNomes(nomes),
+    QUALIFICADO: textoQualificado(generos),
+    VEM: nomes.length > 1 ? 'vêm' : 'vem',
+    ADVERSARIO: compactarEspacos(e.adversario),
+    AO_ADV: textoAoAdvogado(a.genero),
+    ADVOGADO: compactarEspacos(a.nome),
+    INSCRITO: textoInscrito(a.genero),
+    OAB_UF: String(a.uf).trim().toUpperCase(),
+    OAB_NUM: formatarOab(a.oab),
+  };
+}
+
+// ---- extrair.js
+// Extração dos dados da ata por regras fixas (regex). Sem IA, sem rede.
+
+
+// Letras maiúsculas usadas em nomes (inclui acentuadas).
+const MAI = "A-ZÀ-ÖØ-Þ";
+const CNJ_SOLTO = /((?:\d\s?){6}\d)\s?-\s?(\d{2})\.(\d{4})\.(\d)\.(\d{2})\.(\d{4})/g;
+
+// ---------------------------------------------------------------- processo
+
+/**
+ * Número do processo. Prefere a linha "Número do processo:" do rodapé do PJe
+ * (vem limpa); depois qualquer número CNJ, tolerando espaços do OCR dentro
+ * do sequencial ("100081 1-61..."). Entre os candidatos, o primeiro com
+ * dígito verificador correto.
+ */
+function extrairProcesso(plano) {
+  const candidatos = [];
+  const rodape = /N[úu]mero do processo:\s*/gi;
+  let m;
+  while ((m = rodape.exec(plano))) {
+    CNJ_SOLTO.lastIndex = 0;
+    const resto = plano.slice(m.index + m[0].length, m.index + m[0].length + 40);
+    const c = /^((?:\d\s?){6}\d)\s?-\s?(\d{2})\.(\d{4})\.(\d)\.(\d{2})\.(\d{4})/.exec(resto);
+    if (c) candidatos.push(montarCnj(c));
+  }
+  CNJ_SOLTO.lastIndex = 0;
+  while ((m = CNJ_SOLTO.exec(plano))) candidatos.push(montarCnj(m));
+  const validos = candidatos.filter(cnjValido);
+  const numero = validos[0] || candidatos[0] || '';
+  return { numero, valido: numero ? cnjValido(numero) : false };
+}
+
+function montarCnj(m) {
+  return `${m[1].replace(/\s/g, '')}-${m[2]}.${m[3]}.${m[4]}.${m[5]}.${m[6]}`;
+}
+
+// ---------------------------------------------------------------- data
+
+/** Data da audiência ("Em 25 de novembro de 2026"); plano B: primeira dd/mm/aaaa. */
+function extrairData(plano) {
+  const re = /\bEm\s+(\d{1,2})\s*[º°o]?\s+de\s+([A-Za-zçÇ]+)\s+de\s+(\d{4})/g;
+  let m;
+  while ((m = re.exec(plano))) {
+    const d = { dia: +m[1], mes: numeroMes(m[2]), ano: +m[3] };
+    if (dataValida(d)) return { data: d, origem: 'audiencia' };
+  }
+  const n = /\b(\d{2})\/(\d{2})\/(\d{4})\b/.exec(plano);
+  if (n) {
+    const d = { dia: +n[1], mes: +n[2], ano: +n[3] };
+    if (dataValida(d)) return { data: d, origem: 'primeira-data' };
+  }
+  return { data: null, origem: null };
+}
+
+// ---------------------------------------------------------------- partes
+
+const POLO = (palavra) => (/^reclamante/i.test(palavra) ? 'reclamante' : 'reclamada');
+
+/** Tira "E OUTROS (3)" do cabeçalho e pontuação solta no fim. */
+function limparNomeParte(nome) {
+  return compactarEspacos(nome)
+    .replace(/\s+E\s+OUTROS\s*(\(\s*\d+\s*\))?\s*$/i, '')
+    .replace(/[\s,;]+$/, '');
+}
+
+/**
+ * Partes do processo: linhas do cabeçalho ("RECLAMANTE:", "RECLAMADO(A):")
+ * somadas às menções do corpo ("Presente/Ausente a parte reclamada NOME,"),
+ * sem repetir. O cabeçalho do PJe resume várias reclamadas em "E OUTROS (n)",
+ * por isso o corpo complementa.
+ * @returns {{partes: {nome, polo, genero}[], mencoes: {indice, polo, chave}[]}}
+ */
+function extrairPartes(linhas, plano) {
+  const partes = [];
+  const porChave = new Map();
+  const adicionar = (nome, polo) => {
+    const limpo = limparNomeParte(nome);
+    if (limpo.length < 2) return null;
+    const chave = chaveNome(limpo);
+    if (!porChave.has(chave)) {
+      const p = { nome: limpo, polo, genero: generoParte(limpo) };
+      porChave.set(chave, p);
+      partes.push(p);
+    }
+    return chave;
+  };
+
+  for (const linha of linhas) {
+    const m = /\b(RECLAMANTE|RECLAMAD[OA](?:\s*\(\s*A\s*\))?)\s*:\s*(.+)$/i.exec(linha);
+    if (m) adicionar(m[2], POLO(m[1]));
+  }
+
+  const mencoes = [];
+  const re = /\b(?:Presente|Ausente)s?\s+a\s+parte\s+(reclamante|reclamad[ao])\s+(.+?),\s/gi;
+  let m;
+  while ((m = re.exec(plano))) {
+    const chave = adicionar(m[2], POLO(m[1]));
+    mencoes.push({ indice: m.index, polo: POLO(m[1]), chave });
+  }
+  return { partes, mencoes };
+}
+
+// ---------------------------------------------------------------- advogados
+
+// Dr(a). NOME, OAB 500937/SP | OAB/SP 500.937 | OAB nº 500937-SP | OAB 498713 /SP
+const RE_ADV = new RegExp(
+  String.raw`\bDr\s*\(?\s*a?\s*\)*\s*\.?\s*\)?\s*` +
+  `([${MAI}][${MAI}'´\`.\\- ]*?[${MAI}.])` +
+  String.raw`\s*,\s*OAB\b\s*(?:\/\s*([A-Z]{2})\b)?\s*(?:n\s*[º°o.]\s*)?(\d[\d.]*\d|\d)\s*(?:[\/-]\s*([A-Z]{2})\b)?`,
+  'g',
+);
+
+/**
+ * Advogados citados na ata, com o polo e a parte que acompanham: a menção de
+ * parte ("Presente a parte reclamada X") mais próxima antes do nome; na falta,
+ * a palavra "reclamante"/"reclamad" mais próxima antes.
+ */
+function extrairAdvogados(plano, mencoes, ufPadrao = '') {
+  const lista = [];
+  const porOab = new Map();
+  let m;
+  RE_ADV.lastIndex = 0;
+  while ((m = RE_ADV.exec(plano))) {
+    const nome = compactarEspacos(m[1]).replace(/[.\s]+$/, '');
+    const oab = digitosOab(m[3]);
+    const uf = (m[2] || m[4] || ufPadrao || '').toUpperCase();
+    const antes = mencoes.filter((x) => x.indice < m.index).pop();
+    let polo = antes?.polo || null;
+    if (!polo) {
+      const trecho = plano.slice(0, m.index);
+      const ult = [...trecho.matchAll(/reclamante|reclamad/gi)].pop();
+      polo = ult ? POLO(ult[0]) : null;
+    }
+    const chave = `${oab}/${uf}`;
+    let adv = porOab.get(chave);
+    if (!adv) {
+      adv = { nome, oab, uf, genero: generoPessoa(nome), polo, partes: [] };
+      porOab.set(chave, adv);
+      lista.push(adv);
+    }
+    if (antes?.chave && !adv.partes.includes(antes.chave)) adv.partes.push(antes.chave);
+  }
+  return lista;
+}
+
+// ---------------------------------------------------------------- vara
+
+const RE_VARA_NUM = String.raw`(?:(\d{1,2})\s*[ªº°oa]?\s*)?Vara\s*do\s*Trabalho\s+de\s+`;
+const RE_CIDADE = `([${MAI}][A-Za-zÀ-ÿ'’\\- ]*?)`;
+
+/**
+ * Vara, nesta ordem:
+ *  1. escrita no corpo ("MM. 55º Vara do Trabalho de São Paulo, sob...");
+ *  2. escrita numa linha do cabeçalho ("41º Varado Trabalho de São Paulo");
+ *  3. TRT2 com código de origem 0001–0090 → Nª Vara de São Paulo/SP;
+ *  4. pendente: "___ª Vara do Trabalho de CIDADE/UF", com a cidade da unidade
+ *     onde a audiência ocorreu (ex.: "CON1 - Campinas").
+ * "Vara do Trabalho de origem" (minúscula) nunca casa: a cidade exige maiúscula.
+ */
+function extrairVara(linhas, plano, processo) {
+  const uf = ufPorTrt(partesCnj(processo)?.trt);
+  const corpo = new RegExp(String.raw`\bMM\.?\s*` + RE_VARA_NUM + RE_CIDADE + String.raw`\s*(?:,|\.|;|\s+sob\b)`);
+  let m = corpo.exec(plano);
+  if (!m) {
+    const linha = new RegExp(RE_VARA_NUM + RE_CIDADE + String.raw`\s*$`);
+    for (const l of linhas) if ((m = linha.exec(l))) break;
+  }
+  if (m) {
+    const cidade = compactarEspacos(m[2]).replace(/\s*\/\s*[A-Z]{2}$/, '');
+    return {
+      texto: montarVara({ numero: m[1], cidade, uf, unica: !m[1] }),
+      origem: 'ata',
+      pendente: !uf,
+    };
+  }
+  const porCodigo = varaPorCodigo(processo);
+  if (porCodigo) return { texto: porCodigo, origem: 'codigo', pendente: false };
+
+  const cidade = cidadeDaUnidade(linhas, plano);
+  return { texto: montarVara({ numero: '', cidade, uf }), origem: 'pendente', pendente: true };
+}
+
+/** Cidade da unidade de audiência ("CON1 - Campinas", "MM. CONT - Campinas"). */
+function cidadeDaUnidade(linhas, plano) {
+  const re = new RegExp(String.raw`\b(?:CON[A-Z0-9]*|CEJUSC[A-Z\-]*)\s*-\s*` + RE_CIDADE + String.raw`\s*(?:,|$)`);
+  for (const l of linhas) {
+    const m = re.exec(l);
+    if (m) return compactarEspacos(m[1]);
+  }
+  const m = new RegExp(String.raw`\bMM\.?\s*(?:CON[A-Z0-9]*|CEJUSC)\s*-\s*` + RE_CIDADE + String.raw`\s*,`).exec(plano);
+  return m ? compactarEspacos(m[1]) : '';
+}
+
+// ---------------------------------------------------------------- tudo
+
+/**
+ * Extrai tudo da ata e sugere as escolhas iniciais.
+ * Cliente padrão: reclamante(s). Advogado sugerido: o primeiro do polo do
+ * cliente que não seja o assinante.
+ */
+function extrairAta(bruto) {
+  const { linhas, plano } = normalizarAta(bruto);
+  const processo = extrairProcesso(plano);
+  const data = extrairData(plano);
+  const { partes, mencoes } = extrairPartes(linhas, plano);
+  const trt = partesCnj(processo.numero)?.trt || '';
+  const advogados = extrairAdvogados(plano, mencoes, ufPorTrt(trt));
+  const vara = extrairVara(linhas, plano, processo.numero);
+  return { processo, data, partes, advogados, vara, trt };
+}
+
+/**
+ * Estado inicial do formulário a partir da extração (mesmo formato de
+ * validarEstado/montarValores). Cliente padrão: todos os reclamantes.
+ */
+function estadoInicial(ext, cidade = 'São Paulo') {
+  const clientes = ext.partes.filter((p) => p.polo === 'reclamante');
+  const adversarios = ext.partes.filter((p) => p.polo !== 'reclamante').map((p) => p.nome);
+  const adv = advogadoSugerido(ext.advogados, 'reclamante', clientes.map((c) => chaveNome(c.nome)));
+  return {
+    processo: ext.processo.numero,
+    data: ext.data.data,
+    cidade,
+    vara: ext.vara.texto,
+    clientes: clientes.map((c) => ({ nome: c.nome, genero: c.genero })),
+    adversario: adversarios.length === 1 ? adversarios[0] : adversarios.length ? `${adversarios[0]} e OUTROS` : '',
+    advogado: adv ? { nome: adv.nome, oab: adv.oab, uf: adv.uf, genero: adv.genero } : { nome: '', oab: '', uf: '', genero: 'm' },
+  };
+}
+
+/** Advogado sugerido para o polo do cliente. */
+function advogadoSugerido(advogados, poloCliente, chavesClientes = []) {
+  const livres = advogados.filter((a) => !ehAssinante(a));
+  return (
+    livres.find((a) => a.partes.some((p) => chavesClientes.includes(p))) ||
+    livres.find((a) => a.polo === poloCliente) ||
+    null
+  );
+}
+
+// ---- docx.js
+// Preenchimento dos modelos .docx e gravação do ZIP, sem biblioteca.
+//
+// O script de montagem (scripts/build.mjs) já descompacta os modelos e guarda
+// cada parte em base64 dentro do HTML. Aqui só trocamos os marcadores {{...}}
+// no word/document.xml e gravamos um ZIP sem compressão (método "stored"),
+// que o Word abre normalmente. Nenhum parágrafo é recriado: só o texto muda.
+
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
+
+/** Escapa texto para dentro de <w:t>. Obrigatório: um "&" no nome corromperia o arquivo. */
+function escaparXml(texto) {
+  return String(texto ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c]);
+}
+
+/**
+ * Troca os marcadores {{CAMPO}} pelo valor escapado.
+ * Falha se o XML tiver marcador sem valor ou se sobrar "{{" — nunca gera
+ * documento pela metade em silêncio.
+ */
+function preencherXml(xml, valores) {
+  const saida = xml.replace(/\{\{([A-Z_]+)\}\}/g, (_, chave) => {
+    if (!(chave in valores)) throw new Error(`Marcador sem valor: {{${chave}}}`);
+    return escaparXml(valores[chave]);
+  });
+  if (saida.includes('{{')) throw new Error('Sobrou marcador {{...}} não reconhecido no modelo.');
+  return saida;
+}
+
+/** Marcadores usados num XML (para conferência e para o README). */
+function marcadoresDoXml(xml) {
+  return [...new Set([...xml.matchAll(/\{\{([A-Z_]+)\}\}/g)].map((m) => m[1]))];
+}
+
+// ---------------------------------------------------------------- base64 / texto
+
+function base64ParaBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// ---------------------------------------------------------------- CRC32 + ZIP
+
+const TABELA_CRC = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = TABELA_CRC[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function dataDos(d) {
+  const hora = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const data = ((Math.max(d.getFullYear(), 1980) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  return { hora, data };
+}
+
+/**
+ * Grava um ZIP "stored" (sem compressão).
+ * @param {{nome: string, dados: Uint8Array}[]} entradas na ordem de gravação
+ * @returns {Uint8Array}
+ */
+function criarZip(entradas, quando = new Date()) {
+  const enc = new TextEncoder();
+  const { hora, data } = dataDos(quando);
+  const locais = [];
+  const centrais = [];
+  let offset = 0;
+  for (const { nome, dados } of entradas) {
+    const n = enc.encode(nome);
+    const crc = crc32(dados);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true); // versão necessária
+    local.setUint16(6, 0x0800, true); // nomes em UTF-8
+    local.setUint16(8, 0, true); // stored
+    local.setUint16(10, hora, true);
+    local.setUint16(12, data, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, dados.length, true);
+    local.setUint32(22, dados.length, true);
+    local.setUint16(26, n.length, true);
+    local.setUint16(28, 0, true);
+    locais.push(new Uint8Array(local.buffer), n, dados);
+
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 20, true);
+    central.setUint16(6, 20, true);
+    central.setUint16(8, 0x0800, true);
+    central.setUint16(10, 0, true);
+    central.setUint16(12, hora, true);
+    central.setUint16(14, data, true);
+    central.setUint32(16, crc, true);
+    central.setUint32(20, dados.length, true);
+    central.setUint32(24, dados.length, true);
+    central.setUint16(28, n.length, true);
+    central.setUint32(42, offset, true);
+    centrais.push(new Uint8Array(central.buffer), n);
+    offset += 30 + n.length + dados.length;
+  }
+  const tamCentral = centrais.reduce((s, b) => s + b.length, 0);
+  const fim = new DataView(new ArrayBuffer(22));
+  fim.setUint32(0, 0x06054b50, true);
+  fim.setUint16(8, entradas.length, true);
+  fim.setUint16(10, entradas.length, true);
+  fim.setUint32(12, tamCentral, true);
+  fim.setUint32(16, offset, true);
+  const partes = [...locais, ...centrais, new Uint8Array(fim.buffer)];
+  const total = new Uint8Array(partes.reduce((s, b) => s + b.length, 0));
+  let p = 0;
+  for (const b of partes) { total.set(b, p); p += b.length; }
+  return total;
+}
+
+// ---------------------------------------------------------------- docx
+
+/**
+ * Gera o .docx preenchido.
+ * @param {[string, string][]} modelo pares [caminho, base64] na ordem original do ZIP
+ * @param {Record<string,string>} valores
+ * @returns {Uint8Array}
+ */
+function gerarDocx(modelo, valores) {
+  const entradas = modelo.map(([nome, b64]) => {
+    let dados = base64ParaBytes(b64);
+    if (nome === 'word/document.xml') {
+      const xml = new TextDecoder('utf-8').decode(dados);
+      dados = new TextEncoder().encode(preencherXml(xml, valores));
+    }
+    return { nome, dados };
+  });
+  return criarZip(entradas);
+}
+
+// ---- xml.js
+// Leitor de XML mínimo, sem DOM, para ler o word/document.xml no navegador e no Node.
+// Guarda atributos e texto ainda escapados ("brutos"), para reescrever o XML igual.
+
+/**
+ * @typedef {{nome: string, attrs: Record<string,string>, filhos: (No|string)[]}} No
+ * Texto aparece como string bruta (com &amp; etc.).
+ */
+
+/** @returns {No} raiz artificial com os nós do topo em .filhos */
+function lerXml(xml) {
+  const raiz = { nome: '#raiz', attrs: {}, filhos: [] };
+  const pilha = [raiz];
+  const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<!DOCTYPE[^>]*>|<\/([^\s>]+)\s*>|<([^\s/>]+)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
+  let m;
+  while ((m = re.exec(xml))) {
+    const atual = pilha[pilha.length - 1];
+    if (m[1] !== undefined) atual.filhos.push(escaparTexto(m[1]));
+    else if (m[2]) {
+      if (pilha.length > 1) pilha.pop();
+    } else if (m[3]) {
+      const no = { nome: m[3], attrs: lerAttrs(m[4] || ''), filhos: [] };
+      atual.filhos.push(no);
+      if (!m[5]) pilha.push(no);
+    } else if (m[6] !== undefined) {
+      atual.filhos.push(m[6]);
+    }
+  }
+  return raiz;
+}
+
+function lerAttrs(s) {
+  const out = {};
+  for (const a of s.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) out[a[1]] = a[2] ?? a[3];
+  return out;
+}
+
+function escaparTexto(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+const ENTIDADES_XML = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+/** Decodifica entidades de um texto/atributo bruto. */
+function desescapar(s) {
+  return String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (t, e) => {
+    if (e[0] === '#') {
+      const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(n) ? String.fromCodePoint(n) : t;
+    }
+    return ENTIDADES_XML[e.toLowerCase()] ?? t;
+  });
+}
+
+/** Reescreve o nó como XML. */
+function escreverXml(no) {
+  if (typeof no === 'string') return no;
+  if (no.nome === '#raiz') return no.filhos.map(escreverXml).join('');
+  const attrs = Object.entries(no.attrs).map(([k, v]) => ` ${k}="${v}"`).join('');
+  if (!no.filhos.length) return `<${no.nome}${attrs}/>`;
+  return `<${no.nome}${attrs}>${no.filhos.map(escreverXml).join('')}</${no.nome}>`;
+}
+
+/** Primeiro filho direto com o nome. */
+function filho(no, nome) {
+  return no?.filhos?.find((f) => typeof f !== 'string' && f.nome === nome) || null;
+}
+
+/** Filhos diretos (elementos) com o nome, ou todos se nome omitido. */
+function filhos(no, nome) {
+  return (no?.filhos || []).filter((f) => typeof f !== 'string' && (!nome || f.nome === nome));
+}
+
+/** Primeiro descendente com o nome (busca em profundidade). */
+function achar(no, nome) {
+  for (const f of filhos(no)) {
+    if (f.nome === nome) return f;
+    const r = achar(f, nome);
+    if (r) return r;
+  }
+  return null;
+}
+
+/** Atributo decodificado. */
+function attr(no, nome) {
+  const v = no?.attrs?.[nome];
+  return v === undefined ? undefined : desescapar(v);
+}
+
+// ---- pdf.js
+// PDF a partir do .docx preenchido, sem biblioteca e sem rede.
+//
+// O cabeçalho e o rodapé do timbrado vêm prontos de modelos/recursos-pdf.json (copiados do PDF
+// que o próprio Word exporta, scripts/gerar-recursos-pdf.mjs). Aqui só o texto do corpo é
+// diagramado como o Word faz: Times New Roman, entrelinha = 1,15 x tamanho x espaçamento, mesmas
+// margens, recuos e alinhamentos do modelo, quebra de linha nos espaços e depois de hífen.
+
+// WinAnsiEncoding: códigos 128–159 (os demais coincidem com Latin-1).
+const WIN_ANSI = {
+  0x20ac: 128, 0x201a: 130, 0x0192: 131, 0x201e: 132, 0x2026: 133, 0x2020: 134, 0x2021: 135,
+  0x02c6: 136, 0x2030: 137, 0x0160: 138, 0x2039: 139, 0x0152: 140, 0x017d: 142, 0x2018: 145,
+  0x2019: 146, 0x201c: 147, 0x201d: 148, 0x2022: 149, 0x2013: 150, 0x2014: 151, 0x02dc: 152,
+  0x2122: 153, 0x0161: 154, 0x203a: 155, 0x0153: 156, 0x017e: 158, 0x0178: 159,
+};
+
+const ENTRELINHA = 1.15; // linha simples da Times New Roman no Word (ascendente+descendente+espaço)
+const BASE = 0.9335; // da borda de cima da linha até a linha de base, em "tamanhos de fonte"
+// Compressão máxima do espaço entre palavras em linha justificada. Medido nos PDFs do Word:
+// ele aceitou até 15,8% e recusou a partir de 19,1%.
+const APERTO_MAX = 0.175;
+
+/** Código WinAnsi de um caractere ("?" se não existir). */
+function codigo(ch) {
+  const u = ch.codePointAt(0);
+  if (WIN_ANSI[u]) return WIN_ANSI[u];
+  if (u >= 32 && u <= 255 && !(u >= 127 && u <= 159)) return u;
+  return 63;
+}
+
+// ---------------------------------------------------------------- leitura do documento
+
+const numDoc = (v, padrao = 0) => {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : padrao;
+};
+
+function lerPPr(pPr, base = {}) {
+  const p = { ...base };
+  if (!pPr) return p;
+  const jc = filho(pPr, 'w:jc');
+  if (jc) p.jc = attr(jc, 'w:val');
+  const ind = filho(pPr, 'w:ind');
+  if (ind) {
+    const esq = attr(ind, 'w:left') ?? attr(ind, 'w:start');
+    const dir = attr(ind, 'w:right') ?? attr(ind, 'w:end');
+    if (esq !== undefined) p.esq = numDoc(esq);
+    if (dir !== undefined) p.dir = numDoc(dir);
+    if (attr(ind, 'w:firstLine') !== undefined) p.prim = numDoc(attr(ind, 'w:firstLine'));
+    if (attr(ind, 'w:hanging') !== undefined) p.prim = -numDoc(attr(ind, 'w:hanging'));
+  }
+  const sp = filho(pPr, 'w:spacing');
+  if (sp) {
+    if (attr(sp, 'w:before') !== undefined) p.antes = numDoc(attr(sp, 'w:before'));
+    if (attr(sp, 'w:after') !== undefined) p.depois = numDoc(attr(sp, 'w:after'));
+    if (attr(sp, 'w:line') !== undefined) p.linha = numDoc(attr(sp, 'w:line'), 240);
+    if (attr(sp, 'w:lineRule') !== undefined) p.regra = attr(sp, 'w:lineRule');
+  }
+  return p;
+}
+
+function lerRPr(rPr, base = {}) {
+  const r = { ...base };
+  if (!rPr) return r;
+  const liga = (n) => n && !/^(0|false|off)$/i.test(attr(n, 'w:val') ?? '1');
+  const b = filho(rPr, 'w:b');
+  if (b) r.b = liga(b);
+  const i = filho(rPr, 'w:i');
+  if (i) r.i = liga(i);
+  const sz = filho(rPr, 'w:sz');
+  if (sz) r.sz = numDoc(attr(sz, 'w:val'), 24);
+  const u = filho(rPr, 'w:u');
+  if (u) r.u = !/^none$/i.test(attr(u, 'w:val') || 'single');
+  const caps = filho(rPr, 'w:caps');
+  if (caps) r.caps = liga(caps);
+  const v = filho(rPr, 'w:vanish');
+  if (v) r.oculto = liga(v);
+  return r;
+}
+
+/** Padrões do documento: docDefaults + estilo de parágrafo padrão. */
+function padroes(estilosXml) {
+  let p = { jc: 'left', esq: 0, dir: 0, prim: 0, antes: 0, depois: 0, linha: 240, regra: 'auto' };
+  let r = { b: false, sz: 20 };
+  if (!estilosXml) return { p, r };
+  const st = achar(lerXml(estilosXml), 'w:styles');
+  const dd = filho(st, 'w:docDefaults');
+  p = lerPPr(filho(filho(dd, 'w:pPrDefault'), 'w:pPr'), p);
+  r = lerRPr(filho(filho(dd, 'w:rPrDefault'), 'w:rPr'), r);
+  const normal = filhos(st, 'w:style').find((s) => attr(s, 'w:type') === 'paragraph' && /^(1|true)$/.test(attr(s, 'w:default') || ''));
+  if (normal) {
+    p = lerPPr(filho(normal, 'w:pPr'), p);
+    r = lerRPr(filho(normal, 'w:rPr'), r);
+  }
+  return { p, r };
+}
+
+const DESLIGADA = /^(nil|none)$/i;
+
+/** Tabela: colunas (twips), bordas, recuo e linhas com células de parágrafos. */
+function lerTabela(tbl, lerParagrafo) {
+  const tblPr = filho(tbl, 'w:tblPr');
+  const grade = filhos(filho(tbl, 'w:tblGrid'), 'w:gridCol').map((g) => numDoc(attr(g, 'w:w')));
+  const bordas = filho(tblPr, 'w:tblBorders');
+  let traco = 0;
+  for (const b of filhos(bordas)) {
+    if (!DESLIGADA.test(attr(b, 'w:val') || 'nil')) traco = Math.max(traco, numDoc(attr(b, 'w:sz'), 4) / 8);
+  }
+  const linhas = filhos(tbl, 'w:tr').map((tr) => {
+    const trH = filho(filho(tr, 'w:trPr'), 'w:trHeight');
+    const celulas = filhos(tr, 'w:tc').map((tc) => {
+      const tcPr = filho(tc, 'w:tcPr');
+      const paragrafos = [];
+      const juntar = (no) => {
+        for (const f of filhos(no)) {
+          if (f.nome === 'w:p') paragrafos.push(lerParagrafo(f));
+          else if (f.nome === 'w:tbl' || f.nome === 'w:tr' || f.nome === 'w:tc' || f.nome === 'w:sdt' || f.nome === 'w:sdtContent') juntar(f);
+        }
+      };
+      juntar(tc);
+      const vm = filho(tcPr, 'w:vMerge');
+      return {
+        span: numDoc(attr(filho(tcPr, 'w:gridSpan'), 'w:val'), 1),
+        continua: !!vm && (attr(vm, 'w:val') || 'continue') === 'continue',
+        paragrafos,
+      };
+    });
+    return { celulas, altura: trH ? numDoc(attr(trH, 'w:val')) / 20 : 0, exata: trH && attr(trH, 'w:hRule') === 'exact' };
+  });
+  return { tipo: 'tabela', grade, traco, recuo: numDoc(attr(filho(tblPr, 'w:tblInd'), 'w:w')) / 20, linhas };
+}
+
+/**
+ * Blocos do corpo: parágrafos {tipo: 'p', props, marca, trechos: [{t, b, i, u, sz}], quebraDepois}
+ * e tabelas (lerTabela).
+ */
+function lerParagrafos(documentXml, estilosXml) {
+  const pad = padroes(estilosXml);
+  const corpo = achar(lerXml(documentXml), 'w:body');
+  const saida = [];
+  const visitar = (no) => {
+    for (const f of filhos(no)) {
+      if (f.nome === 'w:p') saida.push(lerParagrafo(f));
+      else if (f.nome === 'w:tbl') saida.push(lerTabela(f, lerParagrafo));
+      else if (f.nome === 'w:sdt') visitar(filho(f, 'w:sdtContent'));
+    }
+  };
+  function lerParagrafo(p) {
+    const pPr = filho(p, 'w:pPr');
+    const props = lerPPr(pPr, pad.p);
+    if (filho(pPr, 'w:pageBreakBefore') && !/^(0|false|off)$/i.test(attr(filho(pPr, 'w:pageBreakBefore'), 'w:val') ?? '1')) props.quebra = true;
+    const marca = lerRPr(filho(pPr, 'w:rPr'), pad.r);
+    const trechos = [];
+    let quebraDepois = false;
+    const lerRun = (r) => {
+      const ef = lerRPr(filho(r, 'w:rPr'), pad.r);
+      if (ef.oculto) return;
+      for (const e of filhos(r)) {
+        let t = null;
+        if (e.nome === 'w:t') t = desescapar(e.filhos.filter((x) => typeof x === 'string').join(''));
+        else if (e.nome === 'w:tab') t = ' ';
+        else if (e.nome === 'w:br' && attr(e, 'w:type') === 'page') quebraDepois = true;
+        else if (e.nome === 'w:br' || e.nome === 'w:cr') t = '\n';
+        else if (e.nome === 'w:noBreakHyphen') t = '-';
+        if (t !== null) trechos.push({ t: ef.caps ? t.toUpperCase() : t, b: !!ef.b, i: !!ef.i, u: !!ef.u, sz: ef.sz });
+      }
+    };
+    const visitarRuns = (no) => {
+      for (const f of filhos(no)) {
+        if (f.nome === 'w:r') lerRun(f);
+        else if (['w:hyperlink', 'w:ins', 'w:smartTag', 'w:fldSimple', 'w:customXml'].includes(f.nome)) visitarRuns(f);
+        else if (f.nome === 'w:sdt') visitarRuns(filho(f, 'w:sdtContent'));
+      }
+    };
+    visitarRuns(p);
+    return { tipo: 'p', props, marca, trechos, quebraDepois };
+  }
+  visitar(corpo);
+  const sect = achar(corpo, 'w:sectPr');
+  const pgMar = filho(sect, 'w:pgMar');
+  const margens = {
+    esq: numDoc(attr(pgMar, 'w:left'), 1701), dir: numDoc(attr(pgMar, 'w:right'), 1701),
+    topo: numDoc(attr(pgMar, 'w:top'), 1417), baixo: numDoc(attr(pgMar, 'w:bottom'), 1417),
+  };
+  return { blocos: saida, margens };
+}
+
+// ---------------------------------------------------------------- diagramação
+
+/**
+ * Quebra um parágrafo em linhas.
+ * @returns {{pecas: {t,b,sz,w}[], largura: number, espacos: number, ultima: boolean}[]}
+ */
+function quebrarLinhas(par, larguraUtil, medir) {
+  const { props } = par;
+  const recuoEsq = props.esq / 20;
+  const recuoDir = props.dir / 20;
+  // Palavras: cada uma termina em espaço(s), depois de hífen ou em quebra de linha manual.
+  const palavras = [];
+  let atual = [];
+  const fechar = (quebra) => { palavras.push({ pecas: atual, quebra }); atual = []; };
+  for (const tr of par.trechos) {
+    let buf = '';
+    const empurrar = () => { if (buf) { atual.push({ t: buf, b: tr.b, i: tr.i, u: tr.u, sz: tr.sz }); buf = ''; } };
+    for (let i = 0; i < tr.t.length; i++) {
+      const ch = tr.t[i];
+      if (ch === '\n') { empurrar(); fechar(true); continue; }
+      const terminaPalavra = (ch === ' ' && tr.t[i + 1] !== ' ') || ch === '-';
+      buf += ch;
+      if (terminaPalavra) { empurrar(); fechar(false); }
+    }
+    empurrar();
+  }
+  if (atual.length) fechar(false);
+
+  const larguraDe = (pecas, semEspacoFinal) => {
+    let w = 0;
+    pecas.forEach((p, i) => {
+      const t = semEspacoFinal && i === pecas.length - 1 ? p.t.replace(/ +$/, '') : p.t;
+      w += medir(t, p);
+    });
+    return w;
+  };
+
+  const linhas = [];
+  let linha = [];
+  let primeira = true;
+  const disponivel = () => larguraUtil - recuoEsq - recuoDir - (primeira ? props.prim / 20 : 0);
+  const fecharLinha = (ultima) => {
+    // tira espaços do fim da linha (não contam no alinhamento)
+    while (linha.length && /^ +$/.test(linha[linha.length - 1].t)) linha.pop();
+    if (linha.length) linha[linha.length - 1] = { ...linha[linha.length - 1], t: linha[linha.length - 1].t.replace(/ +$/, '') };
+    const pecas = linha.map((p) => ({ ...p, w: medir(p.t, p) }));
+    linhas.push({
+      pecas, ultima, primeira,
+      largura: pecas.reduce((s, p) => s + p.w, 0),
+      espacos: pecas.reduce((s, p) => s + (p.t.match(/ /g) || []).length, 0),
+      sz: Math.max(par.marca.sz, ...pecas.map((p) => p.sz)),
+    });
+    linha = [];
+    primeira = false;
+  };
+  // Em parágrafo justificado o Word aperta os espaços para caber mais uma palavra: medido nos
+  // PDFs do Word, ele aceita até ~16% e recusa a partir de ~19% da largura do espaço.
+  const justificado = props.jc === 'both' || props.jc === 'distribute';
+  const folga = (pecas) => {
+    if (!justificado) return 0;
+    const texto = pecas.map((p) => p.t).join('').replace(/ +$/, '');
+    const n = (texto.match(/ /g) || []).length;
+    return n * APERTO_MAX * medir(' ', { sz: pecas[0].sz });
+  };
+  for (const pal of palavras) {
+    const tentativa = [...linha, ...pal.pecas];
+    if (linha.length && larguraDe(tentativa, true) > disponivel() + folga(tentativa) + 0.01) fecharLinha(false);
+    linha.push(...pal.pecas);
+    if (pal.quebra) fecharLinha(true);
+  }
+  if (linha.length || !linhas.length) fecharLinha(true);
+  // juntar peças vizinhas iguais (menos operações no PDF)
+  for (const l of linhas) {
+    const j = [];
+    for (const p of l.pecas) {
+      const u = j[j.length - 1];
+      if (u && u.b === p.b && u.i === p.i && u.u === p.u && u.sz === p.sz) { u.t += p.t; u.w += p.w; } else j.push({ ...p });
+    }
+    l.pecas = j;
+  }
+  return linhas;
+}
+
+function alturaLinha(props, sz) {
+  const simples = (sz / 2) * ENTRELINHA;
+  if (props.regra === 'exact') return props.linha / 20;
+  if (props.regra === 'atLeast') return Math.max(props.linha / 20, simples);
+  return simples * (props.linha / 240);
+}
+
+// ---------------------------------------------------------------- escrita do PDF
+
+function escaparTextoPdf(s) {
+  let out = '';
+  for (const ch of s) {
+    const c = codigo(ch);
+    if (c === 40 || c === 41 || c === 92) out += '\\' + String.fromCharCode(c);
+    else out += String.fromCharCode(c);
+  }
+  return out;
+}
+
+const fmt = (n) => (Math.round(n * 1000) / 1000).toString();
+
+function bytesLatin1(s) {
+  const b = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 0xff;
+  return b;
+}
+
+function base64Bytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/**
+ * Gera o PDF.
+ * @param {string} documentXml word/document.xml já preenchido
+ * @param {string} estilosXml word/styles.xml do modelo
+ * @param {{metricas: {normal: number[], negrito: number[]}, timbrado: object}} rec
+ * @param {string} titulo título do documento (metadados)
+ * @returns {Uint8Array}
+ */
+const NOME_FONTE = (p) => (p.b ? (p.i ? 'FBI' : 'FB') : (p.i ? 'FI' : 'FN'));
+
+/** Operações de uma linha de texto (com sublinhado). */
+function opsLinha(l) {
+  let c = `BT\n${fmt(l.tw)} Tw\n${fmt(l.x)} ${fmt(l.y)} Td\n`;
+  for (const p of l.pecas) c += `/${NOME_FONTE(p)} ${fmt(p.sz / 2)} Tf\n(${escaparTextoPdf(p.t)}) Tj\n`;
+  c += 'ET\n';
+  // sublinhado: traço sob cada peça sublinhada (largura inclui o espaçamento da justificação)
+  let xs = l.x;
+  for (const p of l.pecas) {
+    const w = p.w + l.tw * (p.t.match(/ /g) || []).length;
+    if (p.u) c += `${fmt(xs)} ${fmt(l.y - (p.sz / 2) * 0.106)} ${fmt(w)} ${fmt((p.sz / 2) * (p.b ? 0.047 : 0.024))} re f\n`;
+    xs += w;
+  }
+  return c;
+}
+
+function gerarPdf(documentXml, estilosXml, rec, titulo = '') {
+  const { metricas, timbrado: tb } = rec;
+  const tabela = (p) => (p.b ? (p.i ? metricas.negritoItalico : metricas.negrito) : (p.i ? metricas.italico : metricas.normal)) || metricas.normal;
+  const medir = (t, p) => {
+    const tab = tabela(p);
+    let w = 0;
+    for (const ch of t) w += tab[codigo(ch) - 32] ?? 500;
+    return (w * p.sz) / 2000;
+  };
+  const { blocos, margens } = lerParagrafos(documentXml, estilosXml);
+  const L = tb.largura;
+  const A = tb.altura;
+  const x0 = margens.esq / 20;
+  const larguraUtil = L - (margens.esq + margens.dir) / 20;
+  const topo = A - margens.topo / 20;
+  const limite = margens.baixo / 20;
+
+  /** Linhas de um parágrafo numa coluna de largura dada: [{h, dx, tw, pecas, sz}] */
+  const linhasDe = (par, largura) => quebrarLinhas(par, largura, medir).map((l) => {
+    const { props } = par;
+    const disponivel = largura - props.esq / 20 - props.dir / 20 - (l.primeira ? props.prim / 20 : 0);
+    let dx = props.esq / 20 + (l.primeira ? props.prim / 20 : 0);
+    let tw = 0;
+    if (props.jc === 'center') dx += (disponivel - l.largura) / 2;
+    else if (props.jc === 'right' || props.jc === 'end') dx += disponivel - l.largura;
+    else if ((props.jc === 'both' || props.jc === 'distribute') && !l.ultima && l.espacos) tw = (disponivel - l.largura) / l.espacos;
+    return { h: alturaLinha(props, l.sz), dx, tw, pecas: l.pecas, sz: l.sz };
+  });
+
+  // Diagramação em páginas: cada página é uma lista de operações (texto e traços)
+  const paginas = [[]];
+  let y = topo;
+  const pagina = () => paginas[paginas.length - 1];
+  const novaPagina = () => { paginas.push([]); y = topo; };
+  let quebraPendente = false;
+  for (const bloco of blocos) {
+    if (bloco.tipo === 'tabela') {
+      if (quebraPendente && pagina().length) novaPagina();
+      quebraPendente = false;
+      const xt = x0 + bloco.recuo;
+      const colX = [xt];
+      for (const w of bloco.grade) colX.push(colX[colX.length - 1] + w / 20);
+      const MARGEM = 5.4; // margem interna padrão da célula (108 twips)
+      for (const linha of bloco.linhas) {
+        let gi = 0;
+        const celulas = linha.celulas.map((c) => {
+          const x = colX[Math.min(gi, colX.length - 1)];
+          gi += c.span;
+          const w = colX[Math.min(gi, colX.length - 1)] - x;
+          let h = 0;
+          const conteudo = c.continua ? [] : c.paragrafos.map((par) => {
+            h += par.props.antes / 20;
+            const ls = linhasDe(par, w - 2 * MARGEM);
+            const inicio = h;
+            h += ls.reduce((s, l) => s + l.h, 0) + par.props.depois / 20;
+            return { ls, inicio };
+          });
+          return { x, w, h, conteudo };
+        });
+        // O Word soma a espessura da borda de cima à altura da linha (e a de baixo no fim da tabela).
+        const borda = bloco.traco;
+        let alto = Math.max(0, ...celulas.map((c) => c.h)) + borda;
+        if (linha.exata) alto = linha.altura; else alto = Math.max(alto, linha.altura);
+        if (y - alto - borda < limite && pagina().length) novaPagina();
+        for (const c of celulas) {
+          for (const { ls, inicio } of c.conteudo) {
+            let yl = y - borda - inicio;
+            for (const l of ls) {
+              if (l.pecas.length) pagina().push(opsLinha({ x: c.x + MARGEM + l.dx, y: yl - (l.sz / 2) * BASE, tw: l.tw, pecas: l.pecas }));
+              yl -= l.h;
+            }
+          }
+          if (bloco.traco) pagina().push(`${fmt(bloco.traco)} w\n${fmt(c.x)} ${fmt(y - alto)} ${fmt(c.w)} ${fmt(alto)} re S\n`);
+        }
+        y -= alto;
+      }
+      y -= bloco.traco;
+      continue;
+    }
+    const { props } = bloco;
+    if ((props.quebra || quebraPendente) && pagina().length) novaPagina();
+    quebraPendente = bloco.quebraDepois;
+    y -= props.antes / 20;
+    for (const l of linhasDe(bloco, larguraUtil)) {
+      if (y - l.h < limite && pagina().length) novaPagina();
+      if (l.pecas.length) pagina().push(opsLinha({ x: x0 + l.dx, y: y - (l.sz / 2) * BASE, tw: l.tw, pecas: l.pecas }));
+      y -= l.h;
+    }
+    y -= props.depois / 20;
+  }
+
+  // Objetos: catálogo, páginas, info, 4 fontes, depois o timbrado, depois as páginas.
+  const objetos = [];
+  const add = (conteudo) => { objetos.push(conteudo); return objetos.length; };
+  add(null); // catálogo (preenchido no fim)
+  add(null); // páginas
+  const info = add(`<< /Title (${escaparTextoPdf(titulo)}) /Producer (Gerador de Substabelecimento) >>`);
+  const fonte = (nome, larg) => add(`<< /Type /Font /Subtype /Type1 /BaseFont /${nome} /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 255 /Widths [${(larg || metricas.normal).join(' ')}] >>`);
+  const fN = fonte('Times-Roman', metricas.normal);
+  const fB = fonte('Times-Bold', metricas.negrito);
+  const fI = fonte('Times-Italic', metricas.italico);
+  const fBI = fonte('Times-BoldItalic', metricas.negritoItalico);
+  const desloc = objetos.length; // objeto k do timbrado vira desloc + k
+  for (const o of tb.objetos) {
+    const dict = o.dict.replace(/@(\d+)@ 0 R/g, (_, k) => `${desloc + Number(k)} 0 R`);
+    add(o.stream ? { dict, stream: base64Bytes(o.stream) } : dict);
+  }
+  const lista = (cat) => Object.entries(tb.recursos[cat] || {}).map(([n, k]) => `/${n} ${desloc + k} 0 R`).join(' ');
+  const recursos = `<< /Font << /FN ${fN} 0 R /FB ${fB} 0 R /FI ${fI} 0 R /FBI ${fBI} 0 R ${lista('Font')} >> /XObject << ${lista('XObject')} >> /ExtGState << ${lista('ExtGState')} >> >>`;
+
+  // Timbrado: variante da 1ª página e das demais; "Página X de Y" escrito com o número certo.
+  const variantes = tb.variantes || [{ ops: tb.ops, numeracao: null }];
+  const kids = [];
+  for (const [i, ops] of paginas.entries()) {
+    const v = variantes[Math.min(i, variantes.length - 1)];
+    let c = `q\n${v.ops}\nQ\n`;
+    if (v.numeracao) {
+      const n = v.numeracao;
+      const texto = `Página ${i + 1} de ${paginas.length}`;
+      const p = { b: n.negrito, sz: n.sz * 2 };
+      const w = medir(texto, p);
+      const x = n.direita - w;
+      c += `q\n${n.cor}\nBT\n0 Tw\n/${NOME_FONTE(p)} ${fmt(n.sz)} Tf\n${fmt(x)} ${fmt(n.y)} Td\n(${escaparTextoPdf(texto)}) Tj\nET\n`;
+      if (n.sublinhado) c += `${fmt(x)} ${fmt(n.y - n.sublinhado.dy)} ${fmt(w)} ${fmt(n.sublinhado.altura)} re f\n`;
+      c += 'Q\n';
+    }
+    c += `0 g 0 G\n${ops.join('')}`;
+    const corpo = bytesLatin1(c);
+    const cont = add({ dict: `<< /Length ${corpo.length} >>`, stream: corpo });
+    kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${fmt(L)} ${fmt(A)}] /Resources ${recursos} /Contents ${cont} 0 R >>`));
+  }
+  objetos[0] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objetos[1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
+
+  // Serialização com tabela xref
+  const partes = [bytesLatin1('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n')];
+  let pos = partes[0].length;
+  const offsets = [];
+  objetos.forEach((o, i) => {
+    offsets.push(pos);
+    const pedacos = typeof o === 'string'
+      ? [bytesLatin1(`${i + 1} 0 obj\n${o}\nendobj\n`)]
+      : [bytesLatin1(`${i + 1} 0 obj\n${o.dict}\nstream\n`), o.stream, bytesLatin1('\nendstream\nendobj\n')];
+    for (const p of pedacos) { partes.push(p); pos += p.length; }
+  });
+  let xref = `xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n`;
+  for (const o of offsets) xref += `${String(o).padStart(10, '0')} 00000 n \n`;
+  xref += `trailer\n<< /Size ${objetos.length + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${pos}\n%%EOF\n`;
+  partes.push(bytesLatin1(xref));
+  const total = new Uint8Array(partes.reduce((s, p) => s + p.length, 0));
+  let k = 0;
+  for (const p of partes) { total.set(p, k); k += p.length; }
+  return total;
+}
+
+// ---- app.js
+// Interface do gerador. Depende de MODELOS (injetado pelo build) e dos
+// módulos normalizar/regras/extrair/docx, concatenados antes deste arquivo.
+
+
+
+
+
+const CHAVE_SALVOS = 'gerador-subs.advogados';
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------- estado
+
+const st = {
+  lida: false,
+  processo: '',
+  dataIso: '',
+  cidade: CIDADE_PADRAO,
+  vara: '',
+  varaOrigem: '',
+  partes: [], // {id, nome, polo, genero, cliente}
+  adversario: '',
+  adversarioEditado: false,
+  advsAta: [],
+  escolhaAdv: '', // 'ata:N' | 'salvo:N' | 'outro'
+  escolhaAdvManual: false,
+  advogado: { nome: '', oab: '', uf: 'SP', genero: 'm' },
+  generoAdvManual: false,
+  tentouBaixar: false,
+};
+let proximoId = 1;
+
+// ---------------------------------------------------------------- advogados salvos (localStorage)
+
+function lerSalvos() {
+  try {
+    const l = JSON.parse(localStorage.getItem(CHAVE_SALVOS) || '[]');
+    return Array.isArray(l) ? l.filter((a) => a && a.nome && a.oab) : [];
+  } catch { return []; }
+}
+function gravarSalvos(lista) {
+  try { localStorage.setItem(CHAVE_SALVOS, JSON.stringify(lista)); return true; } catch { return false; }
+}
+
+// ---------------------------------------------------------------- estado → modelo de negócio
+
+function clientes() { return st.partes.filter((p) => p.cliente); }
+
+function estadoNegocio() {
+  return {
+    processo: st.processo,
+    data: isoParaData(st.dataIso),
+    cidade: st.cidade,
+    vara: st.vara,
+    clientes: clientes().map((c) => ({ nome: c.nome, genero: c.genero })),
+    adversario: st.adversario,
+    advogado: { ...st.advogado },
+  };
+}
+
+/** Parte contrária automática: polo oposto ao do (primeiro) cliente. */
+function recalcularAdversario() {
+  if (st.adversarioEditado) return;
+  const cs = clientes();
+  if (!cs.length) { st.adversario = ''; return; }
+  const polo = cs[0].polo;
+  st.adversario = textoAdversario(st.partes.filter((p) => !p.cliente && p.polo !== polo).map((p) => p.nome));
+}
+
+/** Advogado sugerido para os clientes, enquanto o usuário não escolheu outro. */
+function recalcularAdvogado() {
+  if (st.escolhaAdvManual) return;
+  const cs = clientes();
+  const sug = advogadoSugerido(st.advsAta, cs[0]?.polo || 'reclamante', cs.map((c) => chaveNome(c.nome)));
+  if (sug) escolherAdvogado(`ata:${st.advsAta.indexOf(sug)}`, false);
+  else if (st.escolhaAdv.startsWith('ata:')) escolherAdvogado('outro', false);
+}
+
+function escolherAdvogado(escolha, manual = true) {
+  st.escolhaAdv = escolha;
+  if (manual) st.escolhaAdvManual = true;
+  const [tipo, n] = escolha.split(':');
+  const fonte = tipo === 'ata' ? st.advsAta[+n] : tipo === 'salvo' ? lerSalvos()[+n] : null;
+  if (fonte) {
+    st.advogado = { nome: fonte.nome, oab: fonte.oab, uf: fonte.uf || 'SP', genero: fonte.genero || generoPessoa(fonte.nome) };
+    st.generoAdvManual = false;
+  } else if (manual) {
+    st.advogado = { nome: '', oab: '', uf: 'SP', genero: 'm' };
+    st.generoAdvManual = false;
+  }
+}
+
+// ---------------------------------------------------------------- leitura da ata
+
+function lerAta() {
+  const texto = $('ata').value;
+  if (!texto.trim()) { $('status-ata').textContent = 'Cole o texto da ata primeiro.'; $('ata').focus(); return; }
+  const ext = extrairAta(texto);
+  st.lida = true;
+  st.processo = ext.processo.numero;
+  st.dataIso = dataParaIso(ext.data.data);
+  st.vara = ext.vara.texto;
+  st.varaOrigem = ext.vara.origem;
+  st.partes = ext.partes.map((p) => ({ id: proximoId++, nome: p.nome, polo: p.polo, genero: p.genero, cliente: p.polo === 'reclamante' }));
+  st.adversarioEditado = false;
+  st.advsAta = ext.advogados;
+  st.escolhaAdvManual = false;
+  st.tentouBaixar = false;
+  if (ext.trt && !ufPorTrt(ext.trt)) st.varaOrigem = 'outro-trt';
+  recalcularAdversario();
+  recalcularAdvogado();
+  if (!st.escolhaAdv) escolherAdvogado('outro', false);
+
+  const achou = [
+    ext.processo.numero && 'processo',
+    ext.data.data && 'data',
+    ext.partes.length && `${ext.partes.length} parte(s)`,
+    ext.advogados.length && `${ext.advogados.length} advogado(s)`,
+  ].filter(Boolean);
+  $('status-ata').textContent = achou.length ? `Encontrado: ${achou.join(', ')}. Confira abaixo.` : 'Não encontrei dados nesta ata. Preencha os campos à mão.';
+  preencherCampos();
+  render();
+}
+
+function limpar() {
+  $('ata').value = '';
+  Object.assign(st, {
+    lida: false, processo: '', dataIso: '', cidade: CIDADE_PADRAO, vara: '', varaOrigem: '', partes: [],
+    adversario: '', adversarioEditado: false, advsAta: [], escolhaAdv: 'outro', escolhaAdvManual: false,
+    advogado: { nome: '', oab: '', uf: 'SP', genero: 'm' }, generoAdvManual: false, tentouBaixar: false,
+  });
+  $('status-ata').textContent = '';
+  preencherCampos();
+  render();
+  $('ata').focus();
+}
+
+/** Copia o estado para os inputs (só quando o estado muda por fora do input). */
+function preencherCampos() {
+  $('processo').value = st.processo;
+  $('data').value = st.dataIso;
+  $('vara').value = st.vara;
+  $('cidade').value = st.cidade;
+  $('adversario').value = st.adversario;
+  $('adv-nome').value = st.advogado.nome;
+  $('adv-oab').value = st.advogado.oab ? formatarOab(st.advogado.oab) : '';
+  $('adv-uf').value = st.advogado.uf;
+}
+
+// ---------------------------------------------------------------- render
+
+function el(tag, attrs = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const f of filhos.flat()) if (f != null) e.append(f);
+  return e;
+}
+
+function segmentadoGenero(valor, rotulos, aoMudar, rotuloGrupo) {
+  return el('div', { class: 'segmentado mini', role: 'group', 'aria-label': rotuloGrupo },
+    ...['m', 'f'].map((g, i) => el('button', {
+      type: 'button', 'aria-pressed': String(valor === g),
+      onclick: () => aoMudar(g),
+    }, rotulos[i])));
+}
+
+function renderPartes() {
+  const ul = $('lista-partes');
+  ul.replaceChildren(...st.partes.map((p) => el('li', { class: 'parte' + (p.cliente ? ' cliente' : '') },
+    el('input', {
+      type: 'checkbox', id: `parte-${p.id}`, checked: p.cliente,
+      onchange: (ev) => { p.cliente = ev.target.checked; recalcularAdversario(); recalcularAdvogado(); preencherCampos(); render(); },
+    }),
+    el('label', { for: `parte-${p.id}`, class: 'parte-nome' }, p.nome),
+    el('span', { class: 'polo' }, p.polo === 'reclamante' ? 'Reclamante' : 'Reclamada'),
+    segmentadoGenero(p.genero, ['qualificado', 'qualificada'], (g) => { p.genero = g; render(); }, `Concordância de ${p.nome}`),
+  )));
+  $('partes-vazio').hidden = st.partes.length > 0;
+}
+
+function renderOpcoesAdv() {
+  const salvos = lerSalvos();
+  const opcao = (valor, titulo, detalhe, extra = {}) => {
+    const sel = st.escolhaAdv === valor;
+    return el('label', { class: 'opcao-adv' + (sel ? ' selecionada' : '') + (extra.bloqueada ? ' bloqueada' : '') },
+      el('input', {
+        type: 'radio', name: 'adv', value: valor, checked: sel, disabled: !!extra.bloqueada,
+        onchange: () => { escolherAdvogado(valor); preencherCampos(); render(); },
+      }),
+      el('span', {}, el('span', { class: 'parte-nome' }, titulo), detalhe ? el('span', { class: 'det' }, ` · ${detalhe}`) : null),
+      extra.acao || el('span'));
+  };
+  const itens = [];
+  if (st.advsAta.length) {
+    itens.push(el('p', { class: 'grupo-adv' }, 'Da ata'));
+    st.advsAta.forEach((a, i) => {
+      const bloq = ehAssinante(a);
+      const lado = a.polo === 'reclamante' ? 'reclamante' : a.polo === 'reclamada' ? 'reclamada' : 'parte não identificada';
+      itens.push(opcao(`ata:${i}`, a.nome, `OAB/${a.uf || '?'} ${formatarOab(a.oab)} · ${bloq ? 'assina o documento' : lado}`, { bloqueada: bloq }));
+    });
+  }
+  if (salvos.length) {
+    itens.push(el('p', { class: 'grupo-adv' }, 'Frequentes'));
+    salvos.forEach((a, i) => itens.push(opcao(`salvo:${i}`, a.nome, `OAB/${a.uf} ${formatarOab(a.oab)}`, {
+      acao: el('button', {
+        type: 'button', class: 'btn btn-sutil btn-mini', 'aria-label': `Remover ${a.nome} dos frequentes`,
+        onclick: (ev) => { ev.preventDefault(); removerSalvo(i); },
+      }, 'Remover'),
+    })));
+  }
+  itens.push(opcao('outro', 'Digitar outro', ''));
+  $('opcoes-adv').replaceChildren(...itens);
+  document.querySelectorAll('[data-genero-adv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.generoAdv === st.advogado.genero)));
+}
+
+// Prévia: parágrafos lidos do próprio modelo, com os marcadores trocados.
+const ENTIDADES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'" };
+function paragrafosDoModelo(modelo) {
+  const b64 = modelo.find(([n]) => n === 'word/document.xml')[1];
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const xml = new TextDecoder('utf-8').decode(bytes);
+  const corpo = xml.slice(xml.indexOf('<w:body'));
+  return corpo.split('</w:p>').map((p) => ({
+    texto: [...p.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('')
+      .replace(/&(amp|lt|gt|quot|apos);/g, (e) => ENTIDADES[e]),
+    centro: /<w:jc w:val="center"\/>/.test(p),
+  })).filter((p) => p.texto.trim());
+}
+const PREVIA = { subs: paragrafosDoModelo(MODELOS.subs), juntada: paragrafosDoModelo(MODELOS.juntada) };
+
+const ROTULO_FALTA = {
+  PROCESSO: 'processo', DATA: 'data', CIDADE: 'cidade', VARA: 'vara', VARA_MAIUSC: 'VARA',
+  CLIENTE: 'cliente', ADVERSARIO: 'parte contrária', ADVOGADO: 'advogado', OAB_NUM: 'nº OAB', OAB_UF: 'UF',
+};
+
+function renderPrevia(valores) {
+  const pendentes = new Set(validarEstado(estadoNegocio()).map((e) => e.campo));
+  const faltando = (k) => !compactarEspacos(valores[k]) ||
+    (k.startsWith('VARA') && pendentes.has('vara')) ||
+    (k === 'OAB_UF' && pendentes.has('uf')) || (k === 'OAB_NUM' && pendentes.has('oab'));
+  const montar = (paras) => paras.map((p) => {
+    const e = el('p', { class: p.centro ? 'centro' : '' });
+    for (const parte of p.texto.split(/(\{\{[A-Z_]+\}\})/)) {
+      const m = /^\{\{([A-Z_]+)\}\}$/.exec(parte);
+      if (!m) { e.append(parte); continue; }
+      const k = m[1];
+      e.append(faltando(k)
+        ? el('mark', { class: 'falta' }, valores[k] && k.startsWith('VARA') ? valores[k] : `[${ROTULO_FALTA[k] || k.toLowerCase()}]`)
+        : el('mark', {}, valores[k]));
+    }
+    return e;
+  });
+  $('previa-subs').replaceChildren(...montar(PREVIA.subs));
+  $('previa-juntada').replaceChildren(...montar(PREVIA.juntada));
+}
+
+function renderValidacao() {
+  const estado = estadoNegocio();
+  const erros = validarEstado(estado);
+  const avisos = avisosEstado(estado);
+  const porCampo = new Map();
+  for (const e of erros) if (!porCampo.has(e.campo)) porCampo.set(e.campo, e.mensagem);
+  const avisoPorCampo = new Map(avisos.map((a) => [a.campo, a.mensagem]));
+
+  document.querySelectorAll('.campo[data-campo]').forEach((c) => {
+    const campo = c.dataset.campo;
+    const temErro = porCampo.has(campo);
+    // Destaque amarelo: depois de ler a ata, todo campo obrigatório que falta.
+    c.classList.toggle('pendente', (st.lida || st.tentouBaixar) && temErro);
+    c.classList.toggle('com-erro', st.tentouBaixar && temErro);
+    const msg = c.querySelector('.msg');
+    if (msg) msg.textContent = (st.tentouBaixar && porCampo.get(campo)) || avisoPorCampo.get(campo) || '';
+  });
+
+  const origem = {
+    ata: 'Encontrada na ata.',
+    codigo: 'Pelo código da vara no número do processo (TRT2).',
+    pendente: 'Confira a vara: a ata não traz o número. Complete o campo.',
+    'outro-trt': 'Processo fora do TRT2/TRT15. Confira a vara e a UF.',
+  }[st.varaOrigem] || '';
+  $('vara-origem').textContent = porCampo.has('vara') && st.lida ? 'Confira a vara: complete o número e a cidade.' : origem;
+  const d = isoParaData(st.dataIso);
+  $('data-extenso').textContent = d ? dataPorExtenso(d) : '';
+
+  const caixa = $('avisos');
+  if (st.tentouBaixar && erros.length) {
+    caixa.className = 'avisos';
+    caixa.replaceChildren(el('strong', {}, 'Falta completar antes de baixar:'),
+      el('ul', {}, ...[...porCampo.values()].map((m) => el('li', {}, m))));
+    caixa.hidden = false;
+  } else if (avisos.length) {
+    caixa.className = 'avisos so-aviso';
+    caixa.replaceChildren(...avisos.map((a) => el('p', {}, a.mensagem)));
+    caixa.hidden = false;
+  } else {
+    caixa.hidden = true;
+  }
+  return erros;
+}
+
+function render() {
+  renderPartes();
+  renderOpcoesAdv();
+  renderPrevia(montarValores(estadoNegocio()));
+  renderValidacao();
+}
+
+// ---------------------------------------------------------------- download
+
+function baixar(qual, formato = 'docx') {
+  st.tentouBaixar = true;
+  const erros = renderValidacao();
+  render();
+  if (erros.length) {
+    const primeiro = document.querySelector('.campo.com-erro input, .campo.com-erro .lista-partes input');
+    $('avisos').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (primeiro) primeiro.focus({ preventScroll: true });
+    return;
+  }
+  const estado = estadoNegocio();
+  const valores = montarValores(estado);
+  const nomes = nomesDosArquivos(estado);
+  const chaves = qual === 'dois' ? ['subs', 'juntada'] : [qual];
+  const arquivos = chaves.map((k) => (formato === 'pdf'
+    ? [nomes[k].replace(/\.docx$/, '.pdf'), gerarPdfModelo(k, valores, nomes[k])]
+    : [nomes[k], gerarDocx(MODELOS[k], valores)]));
+  salvarTodos(arquivos);
+}
+
+/** PDF do modelo preenchido: mesmo texto do .docx, com o timbrado copiado do PDF do Word. */
+function gerarPdfModelo(chave, valores, nome) {
+  const parte = (n) => new TextDecoder().decode(base64ParaBytes(MODELOS[chave].find(([x]) => x === n)[1]));
+  const xml = preencherXml(parte('word/document.xml'), valores);
+  return gerarPdf(xml, parte('word/styles.xml'), { metricas: RECURSOS_PDF.metricas, timbrado: RECURSOS_PDF.timbrados[chave] },
+    nome.replace(/\.docx$/, ''));
+}
+
+// Downloads: no Claude, pelo recurso "downloads" da página; fora dele, link de download comum.
+const dlPronto = (window.claude && typeof window.claude.use === 'function')
+  ? Promise.resolve(window.claude.use('downloads')).catch(() => null)
+  : Promise.resolve(null);
+const MSG_DL = {
+  declined: 'Download cancelado.',
+  rate_limited: 'Já há um download aguardando confirmação. Tente de novo em instantes.',
+  host_unavailable: 'Este app não salva arquivos. Abra a página no navegador do computador.',
+  too_large: 'O arquivo ficou grande demais para baixar aqui.',
+};
+async function salvarTodos(arquivos) {
+  $('status-baixar').textContent = '';
+  for (const [nome, bytes] of arquivos) {
+    if (!(await salvarArquivo(nome, bytes))) return;
+  }
+  $('status-baixar').textContent = arquivos.length > 1 ? 'Os dois arquivos foram entregues para download.' : 'Arquivo entregue para download.';
+}
+async function salvarArquivo(nome, bytes) {
+  const dl = await dlPronto;
+  if (dl) {
+    try { await dl.save({ filename: nome, data: bytes }); return true; }
+    catch (e) { $('status-baixar').textContent = MSG_DL[e && e.code] || 'Não foi possível baixar nesta tela.'; return false; }
+  }
+  const tipo = nome.endsWith('.pdf') ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const url = URL.createObjectURL(new Blob([bytes], { type: tipo }));
+  const a = el('a', { href: url, download: nome });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return true;
+}
+
+// ---------------------------------------------------------------- advogados frequentes
+
+function salvarAdvogado() {
+  const a = st.advogado;
+  if (!compactarEspacos(a.nome) || !digitosOab(a.oab) || !/^[A-Z]{2}$/.test(a.uf)) {
+    $('status-adv').textContent = 'Preencha nome, OAB e UF para salvar.';
+    return;
+  }
+  if (ehAssinante(a)) { $('status-adv').textContent = 'O Dr. André assina o documento e não pode ser substabelecido.'; return; }
+  const lista = lerSalvos();
+  const novo = { nome: compactarEspacos(a.nome), oab: digitosOab(a.oab), uf: a.uf, genero: a.genero };
+  const i = lista.findIndex((x) => x.oab === novo.oab && x.uf === novo.uf);
+  if (i >= 0) lista[i] = novo; else lista.push(novo);
+  lista.sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
+  if (!gravarSalvos(lista)) { $('status-adv').textContent = 'Este navegador não permitiu salvar.'; return; }
+  st.escolhaAdv = `salvo:${lista.findIndex((x) => x.oab === novo.oab && x.uf === novo.uf)}`;
+  st.escolhaAdvManual = true;
+  $('status-adv').textContent = i >= 0 ? 'Atualizado nos frequentes.' : 'Salvo nos frequentes.';
+  render();
+}
+
+function removerSalvo(i) {
+  const lista = lerSalvos();
+  const [removido] = lista.splice(i, 1);
+  gravarSalvos(lista);
+  if (st.escolhaAdv.startsWith('salvo:')) { st.escolhaAdv = 'outro'; }
+  $('status-adv').textContent = removido ? `${removido.nome} removido dos frequentes.` : '';
+  render();
+}
+
+// ---------------------------------------------------------------- eventos
+
+function ligarEventos() {
+  $('btn-ler').addEventListener('click', lerAta);
+  $('btn-limpar').addEventListener('click', limpar);
+  $('ata').addEventListener('paste', () => setTimeout(lerAta, 0));
+
+  const ao = (id, fn, evento = 'input') => $(id).addEventListener(evento, (ev) => { fn(ev.target.value); render(); });
+  ao('processo', (v) => { st.processo = v.trim(); });
+  ao('data', (v) => { st.dataIso = v; });
+  ao('vara', (v) => { st.vara = v; });
+  ao('cidade', (v) => { st.cidade = v; });
+  ao('adversario', (v) => { st.adversario = v; st.adversarioEditado = true; });
+  ao('adv-nome', (v) => {
+    st.advogado.nome = v;
+    if (!st.generoAdvManual) st.advogado.genero = generoPessoa(v);
+  });
+  ao('adv-oab', (v) => { st.advogado.oab = digitosOab(v); });
+  $('adv-oab').addEventListener('blur', () => { $('adv-oab').value = st.advogado.oab ? formatarOab(st.advogado.oab) : ''; });
+  ao('adv-uf', (v) => { st.advogado.uf = v.trim().toUpperCase(); });
+
+  document.querySelectorAll('[data-genero-adv]').forEach((b) => b.addEventListener('click', () => {
+    st.advogado.genero = b.dataset.generoAdv;
+    st.generoAdvManual = true;
+    render();
+  }));
+
+  $('btn-add-parte').addEventListener('click', () => {
+    const nome = compactarEspacos($('nova-parte').value);
+    if (!nome) { $('nova-parte').focus(); return; }
+    const polo = $('nova-parte-polo').value;
+    st.partes.push({ id: proximoId++, nome, polo, genero: generoParte(nome), cliente: !clientes().length });
+    $('nova-parte').value = '';
+    recalcularAdversario();
+    recalcularAdvogado();
+    preencherCampos();
+    render();
+  });
+  $('nova-parte').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); $('btn-add-parte').click(); } });
+
+  $('btn-salvar-adv').addEventListener('click', salvarAdvogado);
+  document.querySelectorAll('[data-baixar]').forEach((b) => b.addEventListener('click', () => {
+    const [qual, formato] = b.dataset.baixar.split(':');
+    baixar(qual, formato);
+  }));
+}
+
+st.escolhaAdv = 'outro';
+ligarEventos();
+preencherCampos();
+render();
+
+
+})();
+</script>
+</body>
+</html>
