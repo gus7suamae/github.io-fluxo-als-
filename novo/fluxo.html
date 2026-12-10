@@ -4,20 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fluxo processual do escritório</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: an office manual that interns use every day, dense and exact
    IDEA a transit map of the lawsuit: one route, four zones, every publication a station
    PICTURE the route map itself, stations clickable, opening the card for that publication
    COLOUR land white ground, ink, route magenta, four phase fields (sea, sand, moss, clay)
-   TYPE Overpass 800 for titles, Overpass for text
+   TYPE var(--fonte-texto) 800 for titles, var(--fonte-texto) for text
    LAYOUT title + area switch across the top, map full width beneath; then rules, cards, calculator, people */
 :root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef2);--mut:light-dark(#4a5a63,#9fb2bc);--line:light-dark(#d5dad3,#25404d);--card:light-dark(#ffffff,#122733);--route:#d6127e;--f1:light-dark(#bfe3ee,#123b4a);--f2:light-dark(#f3e2b8,#3d3418);--f3:light-dark(#d6e8c4,#24391c);--f4:light-dark(#f2cdb6,#43271a);--brown:light-dark(#a8551b,#e39a63);--roxo:#6b3fa0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fonte-texto);overflow-x:clip}
 h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
 h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
 h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
@@ -28,7 +26,7 @@ p{margin:0 0 10px}
 .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
 .lede{max-width:62ch;color:var(--mut);margin-top:10px}
 .seg{display:flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;flex-wrap:wrap}
-.seg button{font:600 15px Overpass,sans-serif;background:none;color:var(--ink);border:0;padding:0 18px;min-height:44px;cursor:pointer}
+.seg button{font:600 15px var(--fonte-texto);background:none;color:var(--ink);border:0;padding:0 18px;min-height:44px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--route);outline-offset:2px}
 /* map */
@@ -39,7 +37,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .zone small{display:block;color:var(--mut);font-size:13px;margin-bottom:14px}
 .track{position:relative;display:flex;flex-direction:column;gap:6px;padding-left:22px}
 .track::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:5px;border-radius:3px;background:var(--route)}
-.st{display:flex;gap:10px;align-items:center;background:none;border:0;color:var(--ink);font:14px/1.25 Overpass,sans-serif;text-align:left;padding:5px 4px;min-height:36px;cursor:pointer;border-radius:8px;position:relative}
+.st{display:flex;gap:10px;align-items:center;background:none;border:0;color:var(--ink);font:14px/1.25 var(--fonte-texto);text-align:left;padding:5px 4px;min-height:36px;cursor:pointer;border-radius:8px;position:relative}
 .st::before{content:"";position:absolute;left:-20px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--route)}
 .st b{font-weight:800;min-width:2.3em;font-variant-numeric:tabular-nums}
 .st:hover{background:color-mix(in srgb,var(--card) 60%,transparent)}
@@ -99,7 +97,7 @@ ol.steps{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(au
 ol.steps li{padding-left:4px}
 /* cards */
 .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
-input,select{font:16px Overpass,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px}
+input,select{font:16px var(--fonte-texto);color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px}
 #q{flex:1 1 260px}
 .phase{margin:28px 0 10px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
 .phase span{color:var(--mut);font-size:15px}
@@ -111,7 +109,7 @@ input,select{font:16px Overpass,sans-serif;color:var(--ink);background:var(--car
 .areas{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}
 .id{font-size:15px}
 .ag{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px}
-.ty{font:800 12px Overpass,sans-serif;padding:3px 7px;border-radius:5px;background:var(--f1);color:var(--ink);align-self:start;margin-top:2px}
+.ty{font:800 12px var(--fonte-texto);padding:3px 7px;border-radius:5px;background:var(--f1);color:var(--ink);align-self:start;margin-top:2px}
 .ty.aud{background:var(--f2)}.ty.none{background:var(--line)}
 .tt{font-weight:800;font-size:15px;overflow-wrap:anywhere}
 .kv{grid-column:2;font-size:14px;color:var(--mut)}
@@ -127,7 +125,7 @@ input,select{font:16px Overpass,sans-serif;color:var(--ink);background:var(--car
 .form label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .out{background:var(--ink);color:var(--bg);border-radius:12px;padding:22px}
 .out .big{font:800 clamp(22px,3.4vw,32px)/1.15 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin:8px 0 14px}
-.out button{font:600 15px Overpass,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--route);color:#fff;cursor:pointer}
+.out button{font:600 15px var(--fonte-texto);min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--route);color:#fff;cursor:pointer}
 .out p{font-size:14px;opacity:.8}
 /* table */
 .scroll{overflow-x:auto}
@@ -152,7 +150,7 @@ th{font-weight:800}
 #substabelecimento .ajuda:empty,#substabelecimento .msg:empty{display:none}
 #substabelecimento .msg{color:var(--erro);font-size:13.5px;margin-top:4px}
 #substabelecimento .vazio{color:var(--tinta-2);font-size:14px;padding:8px 0}
-#substabelecimento input[type=text],#substabelecimento input[type=date],#substabelecimento textarea,#substabelecimento select{width:100%;min-height:44px;padding:0 12px;border:1.5px solid var(--linha);border-radius:8px;background:var(--superficie);color:var(--tinta);font:16px Overpass,system-ui,sans-serif}
+#substabelecimento input[type=text],#substabelecimento input[type=date],#substabelecimento textarea,#substabelecimento select{width:100%;min-height:44px;padding:0 12px;border:1.5px solid var(--linha);border-radius:8px;background:var(--superficie);color:var(--tinta);font:16px var(--fonte-texto)}
 #substabelecimento textarea{min-height:150px;padding:10px 12px;resize:vertical;font:14px/1.5 ui-monospace,Consolas,monospace}
 #substabelecimento input:focus-visible,#substabelecimento textarea:focus-visible,#substabelecimento select:focus-visible,#substabelecimento button:focus-visible,#substabelecimento summary:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 #substabelecimento .w-processo{width:300px;max-width:100%}
@@ -165,7 +163,7 @@ th{font-weight:800}
 #substabelecimento .campo.pendente input,#substabelecimento .campo.pendente .lista-partes{background:var(--aviso-bg);border-color:var(--aviso-linha)}
 #substabelecimento .campo.pendente .ajuda{color:var(--aviso-tinta);font-weight:600}
 #substabelecimento .campo.com-erro input,#substabelecimento .campo.com-erro .lista-partes{border-color:var(--erro)}
-#substabelecimento .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid transparent;font:600 15px Overpass,sans-serif;cursor:pointer;white-space:nowrap}
+#substabelecimento .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid transparent;font:600 15px var(--fonte-texto);cursor:pointer;white-space:nowrap}
 #substabelecimento .btn-primario{background:var(--acento);color:#fff}
 #substabelecimento .btn-primario:hover{background:var(--acento-hover)}
 #substabelecimento .btn-secundario{background:var(--superficie);border-color:var(--linha-forte);color:var(--tinta)}
@@ -175,7 +173,7 @@ th{font-weight:800}
 #substabelecimento .linha-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 #substabelecimento .status{color:var(--tinta-2);font-size:14px}
 #substabelecimento .segmentado{display:inline-flex;border:1.5px solid var(--linha-forte);border-radius:8px;overflow:hidden}
-#substabelecimento .segmentado button{min-height:40px;padding:0 12px;border:0;background:var(--superficie);color:var(--tinta-2);font:14px Overpass,sans-serif;cursor:pointer}
+#substabelecimento .segmentado button{min-height:40px;padding:0 12px;border:0;background:var(--superficie);color:var(--tinta-2);font:14px var(--fonte-texto);cursor:pointer}
 #substabelecimento .segmentado button+button{border-left:1.5px solid var(--linha-forte)}
 #substabelecimento .segmentado button[aria-pressed=true]{background:var(--acento);color:#fff}
 #substabelecimento .segmentado.mini button{min-height:32px;padding:0 10px}
@@ -213,16 +211,40 @@ th{font-weight:800}
 #substabelecimento .avisos ul{margin:0;padding-left:18px}
 #substabelecimento .baixar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 #substabelecimento .baixar-um{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px;font-size:14px;color:var(--tinta-2)}
-#substabelecimento .link{border:0;background:none;padding:4px 6px;margin:0 2px;border-radius:4px;font:600 14px Overpass,sans-serif;color:var(--acento-txt);cursor:pointer;min-height:32px}
+#substabelecimento .link{border:0;background:none;padding:4px 6px;margin:0 2px;border-radius:4px;font:600 14px var(--fonte-texto);color:var(--acento-txt);cursor:pointer;min-height:32px}
 #substabelecimento .link:hover{background:var(--acento-suave);text-decoration:underline}
 #substabelecimento #status-baixar{display:block;margin-bottom:12px}
 #substabelecimento #status-baixar:empty{display:none}
 @media(max-width:960px){#substabelecimento .layout{grid-template-columns:minmax(0,1fr)}#substabelecimento .coluna-previa{position:static}#substabelecimento .previa-fixa{max-height:none}}
 @media(max-width:560px){#substabelecimento .bloco{padding:16px}#substabelecimento .grade-2,#substabelecimento .grade-adv,#substabelecimento .linha-add{grid-template-columns:minmax(0,1fr)}#substabelecimento .parte{grid-template-columns:auto minmax(0,1fr)}#substabelecimento .parte .polo,#substabelecimento .parte .segmentado{grid-column:2;justify-self:start}}
 </style>
+<!--MARCA--><style id="marca-als">
+html:root{
+  --fonte-texto:Calibri,Carlito,"Segoe UI",Arial,sans-serif;
+  --fonte-titulo:Cambria,Caladea,Georgia,"Times New Roman",serif;
+  --ouro:#CB9613;--ouro-txt:light-dark(#7A5C0C,#E2B53E);--preto:#141414;
+  --bg:light-dark(#F8F6F1,#121110);--ink:light-dark(#141414,#F1ECE2);--mut:light-dark(#5B5650,#B3AA9A);
+  --card:light-dark(#FFFFFF,#1C1A17);--line:light-dark(#E2DCCF,#3A342A);--route:#CB9613;
+  --f1:light-dark(#F3E9CF,#3A3120);--f2:light-dark(#E9E2D3,#2F2A22);--f3:light-dark(#DEDAD1,#2A2824);--f4:light-dark(#EFDCC0,#3B2D1A);
+  --sbx-bg:var(--card);--sbx-ink:var(--ink);--sbx-mut:var(--mut);--sbx-line:var(--line);--sbx-route:#CB9613;
+  --sbx-f1:var(--f1);--sbx-f2:var(--f2);--sbx-f3:var(--f3);--sbx-f4:var(--f4);
+  /* formatar documento */
+  --superficie:var(--card);--tinta:var(--ink);--tinta-2:var(--mut);--acento:#141414;--acento-hover:#000;--acento-txt:#7A5C0C;
+  --acento-suave:rgba(203,150,19,.12);--dourado:#CB9613;--foco:#CB9613;--linha:rgba(20,20,20,.12);--linha-forte:rgba(20,20,20,.28);
+  --fonte:var(--fonte-texto)
+}
+h1,h2,h3,.sbx .sbx-area>summary,.sb .area>summary{font-family:var(--fonte-titulo)!important;letter-spacing:0!important}
+h1{font-weight:700!important}
+html .card .go,html .cont,html .br .ret span,html .sb-home,html .sbx-home,html .code,html .sbx-ferr a[aria-current]{color:var(--ouro-txt)!important}
+html .bal .st:not(.e){color:#141414!important}
+html .sbx-esp a:not(.e){color:#141414!important}
+.marca-logo{display:block;background:#141414;margin:-16px -14px 6px;padding:18px 22px 16px;border-bottom:3px solid #CB9613;text-decoration:none}
+.marca-logo img{display:block;width:100%;max-width:200px;height:auto}
+</style><!--/MARCA-->
 </head>
 <body>
 <aside class="sb" aria-label="Menu do fluxo">
+<a class="marca-logo" href="./" aria-label="ALS Advogados Associados, página inicial"><img src="logo-als.png" alt="ALS Advogados Associados" width="1080" height="326"></a>
   <a class="sb-home" href="./">&larr; Início</a>
   <div class="sb-busca"><input id="q" type="search" placeholder="Buscar cartão" aria-label="Buscar cartão (atalho: tecla /)" autocomplete="off"><kbd aria-hidden="true">/</kbd></div>
   <div class="sb-cnt" id="cnt"></div>
@@ -461,7 +483,7 @@ th{font-weight:800}
 {
 const P={
   G:'Gerente Jurídico',Y:'Gerente Jurídico',M:'Advogado Cível',E:'Advogado Cível ou Advogado Híbrido',H:'Advogado Híbrido',A:'Sócio',
-  J:'Dra. Juliana Tchani',R:'Rui (contador)',F:'Financeiro',S:'Estagiária jurídica'
+  J:'Dra. Juliana Tchani',R:'Assistente Técnico de Cálculos',F:'Financeiro',S:'Estagiária jurídica'
 };
 const AUD='Trabalhista una, inicial ou instrução online: Gerente Jurídico. Presencial: Sócio. Só conciliação online: Advogado Híbrido. Cível, online ou presencial: Advogado Híbrido.';
 const FASES=[
@@ -481,9 +503,9 @@ const C=[
  {k:'1.6',f:0,a:'TC',n:1,t:'Citação ou notificação negativa',id:'O oficial ou os Correios não localizaram o réu, e o juízo manda indicar novo endereço.',ag:[['PRAZO','INDICAR NOVO ENDEREÇO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.G,C:P.M}],['PRAZO','CONTATO CLIENTE ENDEREÇO DO RÉU','Dia útil seguinte à publicação',P.S]],at:'Pergunte ao cliente se conhece outro endereço, filial ou sócio. Pesquisa em sistemas (INFOJUD, SISBAJUD) quem pede é o advogado.'},
  {k:'1.7',f:0,a:'TC',n:1,t:'Contestação juntada: prazo para réplica',id:'O réu contestou e o juízo abre prazo para o autor se manifestar sobre a defesa e os documentos.',ag:[['PRAZO','RÉPLICA PZ dd/mm; FT dd/mm','PZ: 3 dias úteis antes do fatal',P.M,'C'],['NENHUMA','Trabalhista: não crie agenda pela publicação','O prazo vem na ata de audiência','Quem confere as atas já agenda',  'T']],at:'Trabalhista: o prazo de réplica é dado em ata de audiência, e quem confere as atas todos os dias já marca o prazo. Se a publicação repetir esse prazo, confira se a agenda existe e só conclua. Cível: 15 dias (CPC, arts. 350 e 351); como o prazo chega no cível ainda está sendo confirmado.'},
  {k:'2.1',f:1,a:'C',n:1,t:'Especificação de provas',id:'O juiz manda as partes dizerem que provas pretendem produzir, ou apresentar rol de testemunhas. Só no cível.',ag:[['PRAZO','ESPECIFICAR PROVAS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.M],['PRAZO','SOLICITAR ROL DE TESTEMUNHAS AO CLIENTE','Dia útil seguinte à publicação',P.S]],at:'Peça ao cliente nome completo, CPF, endereço e telefone de cada testemunha e registre nos comentários. No trabalhista não há este cartão: as testemunhas vão à audiência independentemente de intimação, o que evita atraso e desistência.'},
- {k:'2.2',f:1,a:'TC',t:'Agendamento de perícia',id:'O juízo designa perícia (insalubridade, periculosidade, médica, contábil, engenharia) com data, hora e local.',ag:[['AUDIÊNCIA','PERÍCIA + tipo','Data e hora da perícia',P.A+', só para controle'],['PRAZO','CONTATO CLIENTE PERÍCIA','10 dias úteis antes da perícia',P.S],['PRAZO','COMUNICAR ELLEN','5 dias úteis antes da perícia',P.S]],at:'Endereço na observação. Ao cliente: comparecer, descrever as atividades e o local de trabalho; se médica, levar todos os documentos médicos. Na terceira agenda, verifique se a Ellen foi contratada e avisada pelo perito; se não, mande e-mail pedindo que compareça.'},
+ {k:'2.2',f:1,a:'TC',t:'Agendamento de perícia',id:'O juízo designa perícia (insalubridade, periculosidade, médica, contábil, engenharia) com data, hora e local.',ag:[['AUDIÊNCIA','PERÍCIA + tipo','Data e hora da perícia',P.A+', só para controle'],['PRAZO','CONTATO CLIENTE PERÍCIA','10 dias úteis antes da perícia',P.S],['PRAZO','COMUNICAR ASSISTENTE TÉCNICO PERICIAL (só em perícia de insalubridade ou médica)','5 dias úteis antes da perícia',P.S]],at:'Endereço na observação. Ao cliente: comparecer, descrever as atividades e o local de trabalho; se médica, levar todos os documentos médicos. A terceira agenda é só em perícia de insalubridade ou médica (doença ocupacional, acidente): verifique se o Assistente Técnico Pericial foi contratado e avisado pelo perito; se não, mande e-mail pedindo que compareça. Nas outras perícias não há assistente técnico do escritório.'},
  {k:'2.3',f:1,a:'TC',t:'Indicar quesitos e assistentes',id:'O juiz manda as partes indicarem quesitos e assistente técnico para a perícia.',ag:[['PRAZO','SOLICITAR QUESITOS E ASSISTENTES','Dia da publicação',P.S],['PRAZO','INDICAR QUESITOS E ASSISTENTES PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.Y,C:P.M}]],at:'Sem prazo fixado pelo juiz, 5 dias (CPC, art. 218, § 3º). Perícia médica: jamais pedir quesitos e assistente sem a aprovação do Sócio. Se ele vetar, quesitos genéricos e sem assistente.'},
- {k:'2.4',f:1,a:'TC',t:'Laudo pericial juntado',id:'O perito entregou o laudo e o juízo abre prazo para as partes se manifestarem.',ag:[['PRAZO','SOLICITAR QUESITOS DE IMPUGNAÇÃO ELLEN PZ dd/mm; FT dd/mm','PZ: dia útil seguinte · FT: 3 dias úteis antes do fatal',P.S],['PRAZO','IMPUGNAÇÃO AO LAUDO PZ dd/mm; FT dd/mm','PZ: a FT da agenda da Ellen',{T:P.Y,C:P.M}]],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). Se a Ellen não atuou no processo, crie só a segunda agenda, com PZ 3 dias úteis antes do fatal.'},
+ {k:'2.4',f:1,a:'TC',t:'Laudo pericial juntado',id:'O perito entregou o laudo e o juízo abre prazo para as partes se manifestarem.',ag:[['PRAZO','SOLICITAR QUESITOS DE IMPUGNAÇÃO AO ASSISTENTE TÉCNICO PERICIAL PZ dd/mm; FT dd/mm','PZ: dia útil seguinte · FT: 3 dias úteis antes do fatal',P.S],['PRAZO','IMPUGNAÇÃO AO LAUDO PZ dd/mm; FT dd/mm','PZ: a FT da agenda do Assistente Técnico Pericial',{T:P.Y,C:P.M}]],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). Se o Assistente Técnico Pericial não atuou no processo (perícia que não é de insalubridade nem médica), crie só a segunda agenda, com PZ 3 dias úteis antes do fatal.'},
  {k:'2.5',f:1,a:'TC',n:1,t:'Audiência redesignada ou cancelada',id:'O juízo muda a data, a hora ou a modalidade de uma audiência já agendada, ou a cancela.',ag:[['AUDIÊNCIA','EDITAR A AGENDA DA AUDIÊNCIA COM OS NOVOS DADOS','Nova data e hora',AUD]],at:'Não crie agenda nova nem apague a antiga: edite a agenda da audiência com a nova data, hora e modalidade, e registre nos comentários a publicação que mudou. Se for cancelamento sem nova data, comente a agenda e fale com o Gerente Jurídico, que decide o que fazer com ela. Se mudou a modalidade, confira o responsável.'},
  {k:'2.6',f:1,a:'TC',n:1,t:'Razões finais ou memoriais',id:'Encerrada a instrução, o juízo abre prazo para alegações finais escritas.',ag:[['PRAZO','RF PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). No cível, confira se o prazo do autor corre primeiro.'},
  {k:'2.7',f:1,a:'TC',n:1,t:'Manifestação genérica (coringa)',id:'"Manifeste-se a parte autora em X dias" sobre petição, documento ou ofício que não se encaixa em outro cartão.',ag:[['PRAZO','MANIFESTAÇÃO + assunto em poucas palavras PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'Copie na observação o trecho do teor que determina a manifestação. Fase de execução: o responsável é o Gerente Jurídico no trabalhista e o Advogado Cível ou Advogado Híbrido no cível. Use o coringa e avise o Gerente Jurídico no mesmo dia, para ele dizer se o teor merece cartão próprio.'},
@@ -494,9 +516,9 @@ const C=[
  {k:'3.5',f:2,a:'TC',t:'Decisão que nega seguimento ao recurso',id:'O tribunal de origem não admite o recurso que interpusemos: a decisão de RR no trabalhista, a de REsp ou RE no cível.',ag:[['PRAZO','ED PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (5 dias)',{T:P.G,C:P.M}],['PRAZO','AIRR PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (8 dias)',P.G,'T'],['PRAZO','ARESP PZ dd/mm; FT dd/mm ou ARE PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (15 dias)',P.M,'C']],at:'Trabalhista: agravo de instrumento em recurso de revista, 8 dias (CLT, art. 897, b). Cível: agravo em REsp ou em RE, 15 dias (CPC, art. 1.042).'},
  {k:'3.6',f:2,a:'TC',n:1,t:'Decisão de agravo (AIRR, AREsp, ARE)',id:'O relator, no TST, no STJ ou no STF, decide sozinho o agravo que interpusemos e nega provimento.',ag:[['PRAZO','ED PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (5 dias)',{T:P.G,C:P.M}],['PRAZO','AGRAVO INTERNO PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'Prazo do agravo interno: 8 dias no TST e 15 dias no STJ e no STF (CPC, art. 1.021). Vale o fatal que a publicação e o Astrea mostram.'},
  {k:'3.7',f:2,a:'TC',t:'Contrarrazões',id:'A outra parte recorreu e o juízo abre prazo para responder ao recurso.',ag:[['PRAZO','CONTRARRAZÕES + sigla PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'O fatal acompanha o recurso respondido: ED 5, RO 8, RR 8, AIRR 8, agravo interno no TST 8, RI 10, AP 15, AI cível 15, REsp, RE, AREsp e agravo interno no STJ e STF 15 dias. Exemplo: CONTRARRAZÕES RO PZ 12/09; FT 18/09.'},
- {k:'4.1',f:3,a:'T',t:'Manifestação de cálculos',id:'Decisão definitiva; o juízo abre prazo para as partes se manifestarem sobre os cálculos.',ag:[['PRAZO','ELABORAR SUBSÍDIOS DE CÁLCULOS PZ dd/mm; FT dd/mm','PZ: dia útil seguinte · FT: 2 dias úteis antes do fatal',P.R],['PRAZO','MANIFES CÁLCULOS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.Y]],at:'O contador entrega no dia em que o advogado começa.'},
- {k:'4.2',f:3,a:'C',t:'Manifestação de cálculos',id:'Mesmo teor, em processo cível. Não há etapa do contador.',ag:[['PRAZO','MANIFES CÁLCULOS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.E]],at:'O contador externo atua só no trabalhista.'},
- {k:'4.3',f:3,a:'TC',n:1,t:'Embargos à execução ou impugnação ao cumprimento',id:'O devedor se defende na execução e o juízo abre prazo para resposta.',ag:[['PRAZO','RESPOSTA EMBARGOS À EXECUÇÃO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.Y,'T'],['PRAZO','RESPOSTA IMPUGNAÇÃO AO CUMPRIMENTO PZ dd/mm; FT dd/mm','PZ: 3 dias úteis antes do fatal',P.E,'C']],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). Se a impugnação discutir valores, no trabalhista crie também ELABORAR SUBSÍDIOS DE CÁLCULOS para o Rui, como no 4.1.'},
+ {k:'4.1',f:3,a:'T',t:'Manifestação de cálculos',id:'Decisão definitiva; o juízo abre prazo para as partes se manifestarem sobre os cálculos.',ag:[['PRAZO','ELABORAR SUBSÍDIOS DE CÁLCULOS PZ dd/mm; FT dd/mm','PZ: dia útil seguinte · FT: 2 dias úteis antes do fatal',P.R],['PRAZO','MANIFES CÁLCULOS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.Y]],at:'O Assistente Técnico de Cálculos entrega no dia em que o advogado começa.'},
+ {k:'4.2',f:3,a:'C',t:'Manifestação de cálculos',id:'Mesmo teor, em processo cível. Não há etapa do Assistente Técnico de Cálculos.',ag:[['PRAZO','MANIFES CÁLCULOS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.E]],at:'O Assistente Técnico de Cálculos atua só no trabalhista.'},
+ {k:'4.3',f:3,a:'TC',n:1,t:'Embargos à execução ou impugnação ao cumprimento',id:'O devedor se defende na execução e o juízo abre prazo para resposta.',ag:[['PRAZO','RESPOSTA EMBARGOS À EXECUÇÃO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.Y,'T'],['PRAZO','RESPOSTA IMPUGNAÇÃO AO CUMPRIMENTO PZ dd/mm; FT dd/mm','PZ: 3 dias úteis antes do fatal',P.E,'C']],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). Se a impugnação discutir valores, no trabalhista crie também ELABORAR SUBSÍDIOS DE CÁLCULOS para o Assistente Técnico de Cálculos, como no 4.1.'},
  {k:'4.4',f:3,a:'TC',n:1,t:'Resultado de SISBAJUD ou penhora',id:'O juízo informa bloqueio de valores, penhora de bens ou resultado negativo das pesquisas.',ag:[['PRAZO','MANIFESTAÇÃO PENHORA + positiva ou negativa PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.Y,C:P.E}]],at:'Na observação: valor bloqueado ou bem penhorado. Resultado negativo: o responsável pede novas medidas (RENAJUD, INFOJUD, desconsideração). Sem prazo fixado, use 5 dias.'},
  {k:'4.5',f:3,a:'TC',t:'Expedição de alvará',id:'O juízo comunica a expedição de alvará ou transferência para levantamento de valor.',ag:[['PRAZO','ACOMPANHAR CRÉDITO EM CONTA + valor (Liquidação ou Crédito Parcial)','5 dias úteis depois da publicação',P.F]],at:'Informe se o crédito dá quitação ou é parcial. Dando quitação, a pasta é encerrada com êxito e o financeiro agenda o repasse e a prestação de contas.'},
  {k:'4.6',f:3,a:'TC',t:'Manifestar sobre pagamento',id:'O juízo pede que o credor diga se o depósito da outra parte corresponde ao devido.',ag:[['PRAZO','CONFERIR PAGTO E SANEAR O FEITO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.Y,C:P.E}]],at:'Conteúdo é do responsável: valor correto, indicar dados bancários do Itaú; valor a menor, executar a diferença (diferenças abaixo de R$ 300,00 são desconsideradas).'},
@@ -515,8 +537,8 @@ const PPL=[
  ['Financeiro','Setor financeiro','Agendas de acompanhar crédito, conferir pagamento e parcelas de acordo, e o repasse ao cliente. Também custas e salários.'],
  ['Pré-jurídico','Assistentes jurídicas','Captação de novas ações. Não recebe agendas do fluxo de publicações.'],
  ['Dra. Juliana Tchani','Fluxo extraordinário','Só processos com a etiqueta roxa.'],
- ['Rui','Contador externo','Liquidação e subsídios de cálculos, só no trabalhista.'],
- ['Ellen','Assistente técnica pericial (externa)','Não recebe agenda: é acionada por e-mail pela estagiária.']
+ ['Assistente Técnico de Cálculos','Externo','Liquidação e subsídios de cálculos, só no trabalhista.'],
+ ['Assistente Técnico Pericial','Externo','Perícias de insalubridade e de doença (médicas): acompanha a perícia e elabora os quesitos de impugnação ao laudo. Não recebe agenda: é acionado por e-mail pela estagiária.']
 ];
 let area='todas',q='',sel='',selA='';
 const $=s=>document.querySelector(s);
