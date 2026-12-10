@@ -29,6 +29,11 @@ h1{font-weight:800;letter-spacing:-.02em;line-height:1.1;font-size:clamp(28px,4v
 .leaves{display:flex;flex-direction:column;gap:6px}
 .lf{border-radius:9px;padding:6px 10px;font-size:13.5px;line-height:1.25;background:var(--card);border:1px solid var(--line);position:relative}
 .lf b{font-weight:800;margin-right:6px;font-variant-numeric:tabular-nums}
+a.lf,a.sp{display:block;color:inherit;text-decoration:none}
+a.lf:hover,a.sp:hover{outline:2px solid var(--route);outline-offset:1px}
+a.lf:focus-visible,a.sp:focus-visible,.lk:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.lk{cursor:pointer}.lk:hover rect{stroke-width:3}
+a.lf .n,a.sp b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .lf .n{font-weight:800;text-transform:uppercase;font-size:13px}
 .lf .a{display:block;color:var(--mut);font-size:13px;margin-top:1px}
 .ph{border-radius:14px;padding:14px 12px;text-align:center;font-weight:800;font-size:17px;line-height:1.15;border:2px solid var(--ink)}
@@ -204,11 +209,13 @@ const F=[
   ['4.7','Parcelamento 916','Manifestação'],
   ['4.8','Arquivamento','Ciência']]}
 ];
-const leaf=(x,c)=>`<div class="lf ${c}"><b>${x[0]}</b><span class="n">${x[1]}</span><span class="a">${x[2]}</span></div>`;
+const FLUXO_URL=/claude\.(ai|site)|claudeusercontent/.test(location.hostname)?'https://claude.ai/artifact/P54sLttzmPFikLK4A6WtTm':'fluxo.html';
+const cartaoURL=k=>FLUXO_URL+'#c-'+k.replace('.','-');
+const leaf=(x,c)=>`<a class="lf ${c}" href="${cartaoURL(x[0])}" target="_blank" rel="noopener" title="Abrir o cartão ${x[0]} numa nova guia"><b>${x[0]}</b><span class="n">${x[1]}</span><span class="a">${x[2]}</span></a>`;
 const g=document.getElementById('grid');
 g.innerHTML=F.map((f,i)=>`<div class="ph ${f.c} h${i+1}" id="ph${i}">${f.t}<small>${f.s}</small></div><div class="leaves l${i+1}" id="lv${i}">${f.l.map(x=>leaf(x,f.c)).join('')}</div>`).join('')+
  `<div class="center"><div class="core" id="core">PROCESSO<small>publicação chegou: etiqueta, teor, cartão, agendas, concluir</small></div></div>`+
- `<div class="specials" id="sps"><div class="sp"><b>C.1 Nenhum cartão serve</b><span class="a">CIÊNCIA E PROVIDÊNCIA - URGENTE para o advogado, no dia da publicação</span></div><div class="sp e"><b>E.1 Etiqueta roxa C/ Juliana Tchani</b><span class="a">Vence qualquer cartão: só CIÊNCIA E PROVIDÊNCIA para a Dra. Juliana, no dia útil seguinte</span></div></div>`;
+ `<div class="specials" id="sps"><a class="sp" href="${cartaoURL('C.1')}" target="_blank" rel="noopener"><b>C.1 Nenhum cartão serve</b><span class="a">CIÊNCIA E PROVIDÊNCIA - URGENTE para o advogado, no dia da publicação</span></a><a class="sp e" href="${cartaoURL('E.1')}" target="_blank" rel="noopener"><b>E.1 Etiqueta roxa C/ Juliana Tchani</b><span class="a">Vence qualquer cartão: só CIÊNCIA E PROVIDÊNCIA para a Dra. Juliana, no dia útil seguinte</span></a></div>`;
 const svg=document.getElementById('lines'),map=document.getElementById('map');
 const COL=['var(--route)'];
 function draw(){
@@ -397,11 +404,14 @@ function desenhar(n){
     for(const c of n.c){const cx=c.x+NW/2;s+=`<path class="ln" d="M${mx} ${my} H${cx} V${c.top-3}" marker-end="url(#seta)"/>`}
   }
   const r=n.y==='o'?14:n.y==='q'?4:8;
+  const lk=n.k&&/^(\d\.\d|C\.1|E\.1)$/.test(n.k);
+  if(lk)s+=`<a class="lk" href="${cartaoURL(n.k)}" target="_blank" rel="noopener"><title>Abrir o cartão ${n.k} numa nova guia</title>`;
   s+=`<rect class="nd-${n.y}" x="${n.x}" y="${n.top}" width="${NW}" height="${n.h}" rx="${r}"/>`;
   let ty=n.top+PAD+11;
   n.l1.forEach((l,i)=>{s+=`<text class="t1 tx-${n.y}" x="${mx}" y="${ty}" text-anchor="middle">${esc(l)}</text>`;ty+=LH});
   if(n.l2.length)ty+=3;
   n.l2.forEach(l=>{s+=`<text class="t2 tx2-${n.y}" x="${mx}" y="${ty-1}" text-anchor="middle">${esc(l)}</text>`;ty+=LH2});
+  if(lk)s+='</a>';
   return s+n.c.map(desenhar).join('');
 }
 function arvoreSvg(fase,id){
