@@ -77,7 +77,7 @@ body{padding-left:300px}
 .sb .st.off{display:none}
 .sb .zone.extra{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:10px;background:color-mix(in srgb,var(--roxo) 10%,var(--card))}
 .sb .zone.extra .tag{align-self:flex-start;margin-top:4px}
-.bal{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.bal{position:fixed;right:18px;top:14px;z-index:40;display:flex;flex-direction:row;gap:10px;align-items:flex-start}
 .bal .st{background:var(--route);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 14px;box-shadow:0 3px 10px rgba(0,0,0,.25);max-width:210px;min-height:44px;font-size:13px;line-height:1.25;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .bal .st.e{background:var(--roxo)}
 .bal .st::before{display:none}
@@ -249,7 +249,7 @@ html .sbx-esp a:not(.e){color:#141414!important}
   <div class="sb-busca"><input id="q" type="search" placeholder="Buscar cartão" aria-label="Buscar cartão (atalho: tecla /)" autocomplete="off"><kbd aria-hidden="true">/</kbd></div>
   <div class="sb-cnt" id="cnt"></div>
   <nav class="sbnav" id="map" aria-label="Fases do processo"></nav>
-  <div class="sb-ferr"><b>FERRAMENTAS</b><a href="#calculadora">Calculadora de prazo</a><a href="#substabelecimento">Substabelecimento e juntada</a><a href="triagem.html">Triagem de publicações</a><a href="mapa.html#trabalhista">Mapa trabalhista</a><a href="mapa.html#civel">Mapa cível</a><a href="mapa.html#mapa">Mapa mental</a><a href="formatar.html">Formatar documento</a></div>
+  <div class="sb-ferr"><b>FERRAMENTAS</b><a href="#calculadora">Calculadora de prazo</a><a href="#substabelecimento">Substabelecimento e juntada</a><a href="triagem.html">Triagem de publicações</a><a href="cargos.html">Cargos e cartões</a><a href="mapa.html#trabalhista">Mapa trabalhista</a><a href="mapa.html#civel">Mapa cível</a><a href="mapa.html#mapa">Mapa mental</a><a href="formatar.html">Formatar documento</a></div>
 </aside>
 <div class="bal" id="bal" aria-label="Atalhos"><button class="st" data-k="C.1"><b>NÃO ACHOU O CARTÃO?</b><span>C.1 Ciência e providência urgente</span></button><button class="st e" data-k="E.1"><b>ETIQUETA ROXA</b><span>E.1 C/ Juliana Tchani vence tudo</span></button></div>
 
@@ -485,7 +485,7 @@ const P={
   G:'Gerente Jurídico',Y:'Gerente Jurídico',M:'Advogado Cível',E:'Advogado Cível ou Advogado Híbrido',H:'Advogado Híbrido',A:'Sócio',
   J:'Dra. Juliana Tchani',R:'Assistente Técnico de Cálculos',F:'Financeiro',S:'Estagiária jurídica'
 };
-const AUD='Trabalhista una, inicial ou instrução online: Gerente Jurídico. Presencial: Sócio. Só conciliação online: Advogado Híbrido. Cível, online ou presencial: Advogado Híbrido.';
+const AUD={T:'Una, inicial ou instrução online: Gerente Jurídico. Presencial: Sócio. Só conciliação online: Advogado Híbrido.',C:'Online ou presencial: Advogado Híbrido.'};
 const FASES=[
   ['Postulatória','Da distribuição à defesa'],
   ['Instrução','Provas, perícia e audiência'],
@@ -494,15 +494,15 @@ const FASES=[
 ];
 /* a: áreas (T, C). ag: [tipo, título, campo Data, responsável {T,C} ou texto, área opcional] */
 const C=[
- {k:'1.0',f:0,a:'TC',t:'Petição inicial e distribuição',id:'O ponto de partida. A agenda PI TRABALHISTA ou PI CÍVEL já nasce no fluxo quando o contrato é fechado: o advogado já está com a demanda. A publicação de distribuição só informa a vara.',ag:[['PRAZO (JÁ EXISTE)','PI TRABALHISTA ou PI CÍVEL','Já criada antes da distribuição',{T:P.G,C:P.M}],['CONCLUIR','PI TRABALHISTA ou PI CÍVEL','Concluir na distribuição',{T:P.G,C:P.M}],['AUDIÊNCIA','AUDIÊNCIA DESIGNADA (se a audiência já veio na distribuição)','Data e hora da audiência',AUD],['PRAZO','CONTATO CLIENTE AUDIÊNCIA - dd/mm (dd/mm = data da audiência)','Próxima segunda-feira, qualquer que seja a data da audiência',P.S],['PRAZO','ACOMPANHAR AUDIÊNCIA (se ainda não há audiência marcada)','Próxima segunda-feira',P.S]],at:'Trabalhista e cível: ao distribuir, conclua a agenda PI TRABALHISTA ou PI CÍVEL. Se a audiência já veio designada, são duas agendas: AUDIÊNCIA DESIGNADA, na data e hora da audiência, e CONTATO CLIENTE AUDIÊNCIA - dd/mm, da estagiária jurídica, com a data da audiência no título. Se não veio, uma agenda só: ACOMPANHAR AUDIÊNCIA, da estagiária. As agendas da estagiária vão para a próxima segunda-feira: distribuído na quarta, 09/12, a agenda fica para segunda, 14/12; distribuído numa segunda, vai para a segunda seguinte. Não crie a PI de novo. Na publicação de distribuição não há outra agenda: só conclua. Se ela trouxer qualquer determinação além da distribuição, procure o cartão do teor. A contagem dos cartões começa na emenda, 1.1.'},
+ {k:'1.0',f:0,a:'TC',t:'Petição inicial e distribuição',id:'O ponto de partida. A agenda PI TRABALHISTA ou PI CÍVEL já nasce no fluxo quando o contrato é fechado: o advogado já está com a demanda. A publicação de distribuição só informa a vara.',ag:[['PRAZO (JÁ EXISTE)',{T:'PI TRABALHISTA',C:'PI CÍVEL'},'Já criada antes da distribuição',{T:P.G,C:P.M}],['CONCLUIR',{T:'PI TRABALHISTA',C:'PI CÍVEL'},'Concluir na distribuição',{T:P.G,C:P.M}],['AUDIÊNCIA',{T:'AUD RT - TIPO - MODALIDADE (se a audiência já veio na distribuição)',C:'AUD CÍVEL - TIPO - MODALIDADE (se a audiência já veio na distribuição)',X:'AUD RT/CÍVEL - TIPO - MODALIDADE (se a audiência já veio na distribuição)'},'Data e hora da audiência',AUD],['PRAZO','CONTATO CLIENTE AUDIÊNCIA - dd/mm (dd/mm = data da audiência)','Próxima segunda-feira, qualquer que seja a data da audiência',P.S],['PRAZO','ACOMPANHAR AUDIÊNCIA (se ainda não há audiência marcada)','Próxima segunda-feira',P.S]],at:'Trabalhista e cível: ao distribuir, conclua a agenda PI TRABALHISTA ou PI CÍVEL. Se a audiência já veio designada, são duas agendas: AUD RT/CÍVEL - TIPO - MODALIDADE, na data e hora da audiência, e CONTATO CLIENTE AUDIÊNCIA - dd/mm, da estagiária jurídica, com a data da audiência no título. Se não veio, uma agenda só: ACOMPANHAR AUDIÊNCIA, da estagiária. As agendas da estagiária vão para a próxima segunda-feira: distribuído na quarta, 09/12, a agenda fica para segunda, 14/12; distribuído numa segunda, vai para a segunda seguinte. Não crie a PI de novo. Na publicação de distribuição não há outra agenda: só conclua. Se ela trouxer qualquer determinação além da distribuição, procure o cartão do teor. A contagem dos cartões começa na emenda, 1.1.'},
  {k:'1.1',f:0,a:'TC',n:1,t:'Emenda à inicial',id:'O juiz aponta falha na petição inicial (documento, valor da causa, pedido) e dá prazo para corrigir, sob pena de indeferimento.',ag:[['PRAZO','EMENDA INICIAL PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.G,C:P.M}],['PRAZO','SOLICITAR DOCS AO CLIENTE PARA EMENDA','Dia útil seguinte à publicação',P.S]],at:'A segunda agenda só existe se a emenda depender de documento do cliente. O fatal é o que o juiz fixar; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º).'},
  {k:'1.2',f:0,a:'TC',t:'Gratuidade negada',id:'O juiz indefere a justiça gratuita e determina o recolhimento de custas.',ag:[['PRAZO','AI PZ dd/mm; FT dd/mm','Dia da publicação · PZ 5 dias úteis antes do fatal',P.M,'C'],['PRAZO','ANALISAR INDEFERIMENTO DE GRATUIDADE','Dia da publicação',P.G,'T']],at:'Cível: cabe agravo de instrumento (CPC, art. 1.015, V), exceto em juizado, onde não se cria a agenda e se fala com o Gerente Jurídico. Trabalhista: a decisão interlocutória não é recorrível de imediato (Súmula 214 do TST), por isso não se abre AI; o Gerente Jurídico decide se pede reconsideração ou deixa para o recurso ordinário.'},
  {k:'1.3',f:0,a:'TC',t:'Gratuidade com pedido de documentos',id:'O juiz pede prova de hipossuficiência: imposto de renda, extratos, carteira de trabalho, comprovante de renda.',ag:[['PRAZO','JUNTAR DOCS COMPLEMENTARES HIPO PZ dd/mm; FT dd/mm','PZ: 3 dias úteis antes do fatal',{T:P.G,C:P.M}],['PRAZO','SOLICITAR AO CLIENTE OS DOCS PEDIDOS PELO JUIZ PZ dd/mm; FT dd/mm','PZ: dia útil seguinte à publicação · FT: 1 dia útil antes do PZ do advogado',P.S]],at:'Os documentos chegam antes de o advogado começar. A FT da estagiária é sempre um dia útil antes do PZ do advogado, para que ela nunca caia antes do próprio PZ em prazos curtos.'},
  {k:'1.4',f:0,a:'TC',t:'Tutela de urgência negada',id:'O juiz indefere o pedido de providência imediata. Decisão que nega outro pedido, sem urgência, é o cartão 3.1.',ag:[['PRAZO','AI PZ dd/mm; FT dd/mm','Dia da publicação · PZ 5 dias úteis antes do fatal',P.M,'C'],['PRAZO','AVALIAR MANDADO DE SEGURANÇA','Dia da publicação',P.G,'T']],at:'Trabalhista: contra tutela negada antes da sentença o meio é o mandado de segurança (Súmula 414, II, do TST), não o AI. O Gerente Jurídico decide se impetra. Um mesmo despacho pode trazer 1.2, 1.3 e 1.4 juntos: crie todas as agendas.'},
- {k:'1.5',f:0,a:'TC',t:'Despacho que designa audiência',id:'Audiência com data, hora e modalidade. No cível costuma ser conciliação no CEJUSC; no trabalhista, una ou inicial.',ag:[['AUDIÊNCIA','Área + tipo + modalidade, ex.: RT AUD UNA PRESENCIAL','Data e hora da audiência',AUD],['PRAZO','CONTATO CLIENTE AUDIÊNCIA','30 dias úteis antes da audiência',P.S]],at:'Fórum, modalidade e link sempre na observação. No contato, registre se o cliente confirmou presença dele e das testemunhas e o nome de cada uma; depois reagende para 15, 7 e 1 dia útil antes. Se a audiência estiver a menos de 30 dias úteis, o primeiro contato é URGENTE no dia útil seguinte.'},
+ {k:'1.5',f:0,a:'TC',t:'Despacho que designa audiência',id:'Audiência com data, hora e modalidade. No cível costuma ser conciliação no CEJUSC; no trabalhista, una ou inicial.',ag:[['AUDIÊNCIA',{T:'AUD RT - TIPO - MODALIDADE, ex.: AUD RT - UNA - PRESENCIAL',C:'AUD CÍVEL - TIPO - MODALIDADE, ex.: AUD CÍVEL - CONCILIAÇÃO - ONLINE',X:'AUD RT/CÍVEL - TIPO - MODALIDADE, ex.: AUD RT - UNA - PRESENCIAL'},'Data e hora da audiência',AUD],['PRAZO','CONTATO CLIENTE AUDIÊNCIA','30 dias úteis antes da audiência',P.S]],at:'Fórum, modalidade e link sempre na observação. No contato, registre se o cliente confirmou presença dele e das testemunhas e o nome de cada uma; depois reagende para 15, 7 e 1 dia útil antes. Se a audiência estiver a menos de 30 dias úteis, o primeiro contato é URGENTE no dia útil seguinte.'},
  {k:'1.6',f:0,a:'TC',n:1,t:'Citação ou notificação negativa',id:'O oficial ou os Correios não localizaram o réu, e o juízo manda indicar novo endereço.',ag:[['PRAZO','INDICAR NOVO ENDEREÇO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.G,C:P.M}],['PRAZO','CONTATO CLIENTE ENDEREÇO DO RÉU','Dia útil seguinte à publicação',P.S]],at:'Pergunte ao cliente se conhece outro endereço, filial ou sócio. Pesquisa em sistemas (INFOJUD, SISBAJUD) quem pede é o advogado.'},
  {k:'1.7',f:0,a:'TC',n:1,t:'Contestação juntada: prazo para réplica',id:'O réu contestou e o juízo abre prazo para o autor se manifestar sobre a defesa e os documentos.',ag:[['PRAZO','RÉPLICA PZ dd/mm; FT dd/mm','PZ: 3 dias úteis antes do fatal',P.M,'C'],['NENHUMA','Trabalhista: não crie agenda pela publicação','O prazo vem na ata de audiência','Quem confere as atas já agenda',  'T']],at:'Trabalhista: o prazo de réplica é dado em ata de audiência, e quem confere as atas todos os dias já marca o prazo. Se a publicação repetir esse prazo, confira se a agenda existe e só conclua. Cível: 15 dias (CPC, arts. 350 e 351); como o prazo chega no cível ainda está sendo confirmado.'},
- {k:'2.1',f:1,a:'C',n:1,t:'Especificação de provas',id:'O juiz manda as partes dizerem que provas pretendem produzir, ou apresentar rol de testemunhas. Só no cível.',ag:[['PRAZO','ESPECIFICAR PROVAS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.M],['PRAZO','SOLICITAR ROL DE TESTEMUNHAS AO CLIENTE','Dia útil seguinte à publicação',P.S]],at:'Peça ao cliente nome completo, CPF, endereço e telefone de cada testemunha e registre nos comentários. No trabalhista não há este cartão: as testemunhas vão à audiência independentemente de intimação, o que evita atraso e desistência.'},
+ {k:'2.1',f:1,a:'C',n:1,t:'Especificação de provas',id:'O juiz manda as partes dizerem que provas pretendem produzir, ou apresentar rol de testemunhas.',ag:[['PRAZO','ESPECIFICAR PROVAS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.M],['PRAZO','SOLICITAR ROL DE TESTEMUNHAS AO CLIENTE','Dia útil seguinte à publicação',P.S]],at:'Peça ao cliente nome completo, CPF, endereço e telefone de cada testemunha e registre nos comentários.'},
  {k:'2.2',f:1,a:'TC',t:'Agendamento de perícia',id:'O juízo designa perícia (insalubridade, periculosidade, médica, contábil, engenharia) com data, hora e local.',ag:[['AUDIÊNCIA','PERÍCIA + tipo','Data e hora da perícia',P.A+', só para controle'],['PRAZO','CONTATO CLIENTE PERÍCIA','10 dias úteis antes da perícia',P.S],['PRAZO','COMUNICAR ASSISTENTE TÉCNICO PERICIAL (só em perícia de insalubridade ou médica)','5 dias úteis antes da perícia',P.S]],at:'Endereço na observação. Ao cliente: comparecer, descrever as atividades e o local de trabalho; se médica, levar todos os documentos médicos. A terceira agenda é só em perícia de insalubridade ou médica (doença ocupacional, acidente): verifique se o Assistente Técnico Pericial foi contratado e avisado pelo perito; se não, mande e-mail pedindo que compareça. Nas outras perícias não há assistente técnico do escritório.'},
  {k:'2.3',f:1,a:'TC',t:'Indicar quesitos e assistentes',id:'O juiz manda as partes indicarem quesitos e assistente técnico para a perícia.',ag:[['PRAZO','SOLICITAR QUESITOS E ASSISTENTES','Dia da publicação',P.S],['PRAZO','INDICAR QUESITOS E ASSISTENTES PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.Y,C:P.M}]],at:'Sem prazo fixado pelo juiz, 5 dias (CPC, art. 218, § 3º). Perícia médica: jamais pedir quesitos e assistente sem a aprovação do Sócio. Se ele vetar, quesitos genéricos e sem assistente.'},
  {k:'2.4',f:1,a:'TC',t:'Laudo pericial juntado',id:'O perito entregou o laudo e o juízo abre prazo para as partes se manifestarem.',ag:[['PRAZO','SOLICITAR QUESITOS DE IMPUGNAÇÃO AO ASSISTENTE TÉCNICO PERICIAL PZ dd/mm; FT dd/mm','PZ: dia útil seguinte · FT: 3 dias úteis antes do fatal',P.S],['PRAZO','IMPUGNAÇÃO AO LAUDO PZ dd/mm; FT dd/mm','PZ: a FT da agenda do Assistente Técnico Pericial',{T:P.Y,C:P.M}]],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). Se o Assistente Técnico Pericial não atuou no processo (perícia que não é de insalubridade nem médica), crie só a segunda agenda, com PZ 3 dias úteis antes do fatal.'},
@@ -517,7 +517,7 @@ const C=[
  {k:'3.6',f:2,a:'TC',n:1,t:'Decisão de agravo (AIRR, AREsp, ARE)',id:'O relator, no TST, no STJ ou no STF, decide sozinho o agravo que interpusemos e nega provimento.',ag:[['PRAZO','ED PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal (5 dias)',{T:P.G,C:P.M}],['PRAZO','AGRAVO INTERNO PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'Prazo do agravo interno: 8 dias no TST e 15 dias no STJ e no STF (CPC, art. 1.021). Vale o fatal que a publicação e o Astrea mostram.'},
  {k:'3.7',f:2,a:'TC',t:'Contrarrazões',id:'A outra parte recorreu e o juízo abre prazo para responder ao recurso.',ag:[['PRAZO','CONTRARRAZÕES + sigla PZ dd/mm; FT dd/mm','Dia da publicação · PZ 3 dias úteis antes do fatal',{T:P.G,C:P.M}]],at:'O fatal acompanha o recurso respondido: ED 5, RO 8, RR 8, AIRR 8, agravo interno no TST 8, RI 10, AP 15, AI cível 15, REsp, RE, AREsp e agravo interno no STJ e STF 15 dias. Exemplo: CONTRARRAZÕES RO PZ 12/09; FT 18/09.'},
  {k:'4.1',f:3,a:'T',t:'Manifestação de cálculos',id:'Decisão definitiva; o juízo abre prazo para as partes se manifestarem sobre os cálculos.',ag:[['PRAZO','ELABORAR SUBSÍDIOS DE CÁLCULOS PZ dd/mm; FT dd/mm','PZ: dia útil seguinte · FT: 2 dias úteis antes do fatal',P.R],['PRAZO','MANIFES CÁLCULOS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.Y]],at:'O Assistente Técnico de Cálculos entrega no dia em que o advogado começa.'},
- {k:'4.2',f:3,a:'C',t:'Manifestação de cálculos',id:'Mesmo teor, em processo cível. Não há etapa do Assistente Técnico de Cálculos.',ag:[['PRAZO','MANIFES CÁLCULOS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.E]],at:'O Assistente Técnico de Cálculos atua só no trabalhista.'},
+ {k:'4.2',f:3,a:'C',t:'Manifestação de cálculos',id:'Decisão definitiva; o juízo abre prazo para as partes se manifestarem sobre os cálculos.',ag:[['PRAZO','MANIFES CÁLCULOS PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.E]],at:'Não há etapa do Assistente Técnico de Cálculos: o advogado elabora a manifestação direto.'},
  {k:'4.3',f:3,a:'TC',n:1,t:'Embargos à execução ou impugnação ao cumprimento',id:'O devedor se defende na execução e o juízo abre prazo para resposta.',ag:[['PRAZO','RESPOSTA EMBARGOS À EXECUÇÃO PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',P.Y,'T'],['PRAZO','RESPOSTA IMPUGNAÇÃO AO CUMPRIMENTO PZ dd/mm; FT dd/mm','PZ: 3 dias úteis antes do fatal',P.E,'C']],at:'O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). Se a impugnação discutir valores, no trabalhista crie também ELABORAR SUBSÍDIOS DE CÁLCULOS para o Assistente Técnico de Cálculos, como no 4.1.'},
  {k:'4.4',f:3,a:'TC',n:1,t:'Resultado de SISBAJUD ou penhora',id:'O juízo informa bloqueio de valores, penhora de bens ou resultado negativo das pesquisas.',ag:[['PRAZO','MANIFESTAÇÃO PENHORA + positiva ou negativa PZ dd/mm; FT dd/mm','PZ: 2 dias úteis antes do fatal',{T:P.Y,C:P.E}]],at:'Na observação: valor bloqueado ou bem penhorado. Resultado negativo: o responsável pede novas medidas (RENAJUD, INFOJUD, desconsideração). Sem prazo fixado, use 5 dias.'},
  {k:'4.5',f:3,a:'TC',t:'Expedição de alvará',id:'O juízo comunica a expedição de alvará ou transferência para levantamento de valor.',ag:[['PRAZO','ACOMPANHAR CRÉDITO EM CONTA + valor (Liquidação ou Crédito Parcial)','5 dias úteis depois da publicação',P.F]],at:'Informe se o crédito dá quitação ou é parcial. Dando quitação, a pasta é encerrada com êxito e o financeiro agenda o repasse e a prestação de contas.'},
@@ -527,10 +527,89 @@ const C=[
  {k:'C.1',f:4,a:'TC',n:1,t:'Decisão fora do fluxo (coringa)',id:'A publicação traz uma decisão ou determinação que não está em nenhum cartão, ou você não sabe que fluxo seguir.',ag:[['PRAZO','CIÊNCIA E PROVIDÊNCIA - URGENTE','Dia da publicação',{T:P.G,C:P.M+'; na execução, '+P.E}]],at:'Não force o encaixe em outro cartão. Abra esta agenda para o advogado no mesmo dia e copie na observação o trecho que gerou a dúvida. Se a publicação trouxer prazo, acrescente o FT ao título: CIÊNCIA E PROVIDÊNCIA - URGENTE - FT dd/mm. Avise o Gerente Jurídico para ele dizer se o teor merece cartão próprio.'},
  {k:'E.1',f:4,a:'T',t:'Etiqueta roxa C/ Juliana Tchani',id:'Execuções trabalhistas repassadas trazem a etiqueta roxa abaixo do nome das partes. Ela se sobrepõe a todos os cartões.',ag:[['PRAZO','CIÊNCIA E PROVIDÊNCIA','Dia útil seguinte à publicação',P.J]],at:'Não leia o teor e não crie outra agenda. Sem PZ e FT no título. Você nunca coloca nem retira a etiqueta.'}
 ];
+/* textos próprios de cada área (t, id, at + T ou C) */
+const AREA_TXT={
+};
+const _AT={
+ "1.0": {
+  "idT": "O ponto de partida. A agenda PI TRABALHISTA já nasce no fluxo quando o contrato é fechado: o advogado já está com a demanda. A publicação de distribuição só informa a vara.",
+  "idC": "O ponto de partida. A agenda PI CÍVEL já nasce no fluxo quando o contrato é fechado: o advogado já está com a demanda. A publicação de distribuição só informa a vara."
+ },
+ "1.2": {
+  "atT": "A decisão interlocutória não é recorrível de imediato (Súmula 214 do TST), por isso não se abre AI; o Gerente Jurídico decide se pede reconsideração ou deixa para o recurso ordinário.",
+  "atC": "Cabe agravo de instrumento (CPC, art. 1.015, V), exceto em juizado, onde não se cria a agenda e se fala com o Gerente Jurídico."
+ },
+ "1.4": {
+  "atT": "Contra tutela negada antes da sentença o meio é o mandado de segurança (Súmula 414, II, do TST), não o AI. O Gerente Jurídico decide se impetra. Um mesmo despacho pode trazer 1.2, 1.3 e 1.4 juntos: crie todas as agendas.",
+  "atC": "Cabe agravo de instrumento. Um mesmo despacho pode trazer 1.2, 1.3 e 1.4 juntos: crie todas as agendas."
+ },
+ "1.5": {
+  "idT": "Audiência com data, hora e modalidade: una, inicial ou instrução.",
+  "idC": "Audiência com data, hora e modalidade. Costuma ser conciliação no CEJUSC."
+ },
+ "1.7": {
+  "atT": "O prazo de réplica é dado em ata de audiência, e quem confere as atas todos os dias já marca o prazo. Se a publicação repetir esse prazo, confira se a agenda existe e só conclua.",
+  "atC": "Prazo de 15 dias (CPC, arts. 350 e 351). Como o prazo chega ainda está sendo confirmado."
+ },
+ "2.6": {
+  "atT": "O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º).",
+  "atC": "O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º). Confira se o prazo do autor corre primeiro."
+ },
+ "2.7": {
+  "atT": "Copie na observação o trecho do teor que determina a manifestação. Fase de execução: o responsável é o Gerente Jurídico. Use o coringa e avise o Gerente Jurídico no mesmo dia, para ele dizer se o teor merece cartão próprio.",
+  "atC": "Copie na observação o trecho do teor que determina a manifestação. Fase de execução: o responsável é o Advogado Cível ou o Advogado Híbrido. Use o coringa e avise o Gerente Jurídico no mesmo dia, para ele dizer se o teor merece cartão próprio."
+ },
+ "3.1": {
+  "atT": "O título sempre leva PZ e FT. Se a decisão não fixar prazo, o fatal é de 5 dias (CPC, art. 218, § 3º). Toda interlocutória gera só esta agenda. A providência é do advogado: embargos, mandado de segurança, cumprimento ou nada. Se couber medida, ele mesmo abre a agenda.",
+  "atC": "O título sempre leva PZ e FT. Se a decisão não fixar prazo, o fatal é de 5 dias (CPC, art. 218, § 3º). Toda interlocutória gera só esta agenda. A providência é do advogado: embargos, agravo, cumprimento ou nada. Se couber recurso, ele mesmo abre a agenda."
+ },
+ "3.2": {
+  "atT": "Não se cria agenda de \"análise de sentença\": já se marcam o ED e o RO. Se o advogado entender que não cabe recurso, ele comenta e cancela.",
+  "atC": "Não se cria agenda de \"análise de sentença\": já se marcam o ED e o recurso. Juizado gera RI, vara comum gera AP; na dúvida sobre o rito, pergunte ao Gerente Jurídico. Se o advogado entender que não cabe recurso, ele comenta e cancela."
+ },
+ "3.3": {
+  "atT": "Na observação: valor total, número de parcelas, multa por atraso e conta de depósito. Parcela não paga vira manifestação de inadimplemento: o financeiro avisa o Gerente Jurídico.",
+  "atC": "Na observação: valor total, número de parcelas, multa por atraso e conta de depósito. Parcela não paga vira manifestação de inadimplemento: o financeiro avisa o Advogado Cível."
+ },
+ "3.4": {
+  "idT": "O TRT julga o recurso ordinário.",
+  "idC": "O tribunal (TJ ou turma recursal) julga a apelação ou o recurso inominado.",
+  "atT": "As agendas de cumprimento não são recursais e não levam PZ e FT."
+ },
+ "3.5": {
+  "idT": "O TRT não admite o recurso de revista que interpusemos.",
+  "idC": "O tribunal de origem não admite o REsp ou o RE que interpusemos.",
+  "atT": "Cabe agravo de instrumento em recurso de revista, 8 dias (CLT, art. 897, b).",
+  "atC": "Cabe agravo em REsp ou em RE, 15 dias (CPC, art. 1.042)."
+ },
+ "3.6": {
+  "tT": "Decisão de agravo (AIRR)",
+  "tC": "Decisão de agravo (AREsp, ARE)",
+  "idT": "O relator, no TST, decide sozinho o agravo que interpusemos e nega provimento.",
+  "idC": "O relator, no STJ ou no STF, decide sozinho o agravo que interpusemos e nega provimento.",
+  "atT": "Prazo do agravo interno no TST: 8 dias. Vale o fatal que a publicação e o Astrea mostram.",
+  "atC": "Prazo do agravo interno no STJ e no STF: 15 dias (CPC, art. 1.021). Vale o fatal que a publicação e o Astrea mostram."
+ },
+ "3.7": {
+  "atT": "O fatal acompanha o recurso respondido: ED 5, RO 8, RR 8, AIRR 8 e agravo interno no TST 8 dias. Exemplo: CONTRARRAZÕES RO PZ 12/09; FT 18/09.",
+  "atC": "O fatal acompanha o recurso respondido: ED 5, RI 10, AP 15, AI 15, REsp, RE, AREsp e agravo interno no STJ e no STF 15 dias. Exemplo: CONTRARRAZÕES AP PZ 12/09; FT 18/09."
+ },
+ "4.3": {
+  "tT": "Embargos à execução",
+  "tC": "Impugnação ao cumprimento de sentença",
+  "idT": "O devedor opõe embargos à execução e o juízo abre prazo para resposta.",
+  "idC": "O devedor impugna o cumprimento de sentença e o juízo abre prazo para resposta.",
+  "atT": "O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias. Se os embargos discutirem valores, crie também ELABORAR SUBSÍDIOS DE CÁLCULOS para o Assistente Técnico de Cálculos, como no 4.1.",
+  "atC": "O fatal é o que o juiz fixou; se o despacho não trouxer prazo, 5 dias (CPC, art. 218, § 3º)."
+ }
+};
+Object.assign(AREA_TXT,_AT);
+{const c0=C.find(c=>c.k==='1.0');AREA_TXT['1.0'].atT=c0.at.replace('Trabalhista e cível: ao distribuir','Ao distribuir').replace('PI TRABALHISTA ou PI CÍVEL','PI TRABALHISTA').replace('AUD RT/CÍVEL','AUD RT');AREA_TXT['1.0'].atC=c0.at.replace('Trabalhista e cível: ao distribuir','Ao distribuir').replace('PI TRABALHISTA ou PI CÍVEL','PI CÍVEL').replace('AUD RT/CÍVEL','AUD CÍVEL');}
+C.forEach(c=>Object.assign(c,AREA_TXT[c.k]||{}));
 const PPL=[
  ['Sócio e Advogado','Jurídico','Audiências trabalhistas presenciais de una, inicial e instrução. Perícias, só para controle. Aprova quesitos médicos.'],
  ['Gerente Jurídico','Jurídico; delega e revisa','Recursos, contrarrazões e peças da fase de conhecimento do trabalhista. Audiências trabalhistas online de una, inicial e instrução. Ponto único de dúvida.'],
- ['Advogado Trabalhista','Jurídico; só trabalhista','Elabora as peças e prazos trabalhistas que o Gerente Jurídico delega. Na falta dele, o Gerente Jurídico assume.'],
+ ['Advogado Trabalhista','Jurídico; só trabalhista','Elabora as peças e prazos trabalhistas que o Gerente Jurídico delega. Puxa a pauta de audiências e envia a todos os advogados (rotina da pasta de controle; não há conferência separada). Na falta dele, o Gerente Jurídico assume.'],
  ['Advogado Cível','Jurídico; só cível','Todos os prazos e cartões cíveis, em regra. Divide o cumprimento de sentença cível com o Advogado Híbrido.'],
  ['Advogado Híbrido','Jurídico; apoio ao cível e ao trabalhista','Assume prazos cíveis quando o Advogado Cível está sobrecarregado e divide com ele o cumprimento de sentença. Audiências cíveis e conciliações trabalhistas online. No trabalhista, o que o Gerente Jurídico repassa.'],
  ['Estagiária jurídica','Jurídico (duas vagas)','Publicações, contato com o cliente, contatos de audiência, solicitações de documentos, ciência de arquivamento e repasse ao cliente junto com o financeiro.'],
@@ -544,9 +623,11 @@ let area='todas',q='',sel='',selA='';
 const $=s=>document.querySelector(s);
 const fits=c=>area==='todas'||c.a.includes(area);
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const match=c=>!q||norm(c.k+' '+c.t+' '+c.id+' '+c.at+' '+c.ag.map(g=>g[1]).join(' ')).includes(norm(q));
+const tit=v=>typeof v==='string'?v:area==='T'?v.T:area==='C'?v.C:(v.X||v.T+' ou '+v.C);
+const pk=(c,f,ar)=>{ar=ar||area;return ar!=='todas'&&c[f+ar]!==undefined?c[f+ar]:c[f]};
+const match=c=>!q||norm(c.k+' '+pk(c,'t')+' '+pk(c,'id')+' '+pk(c,'at')+' '+c.ag.map(g=>tit(g[1])).join(' ')).includes(norm(q));
 const resp=(r)=>typeof r==='string'?r:area==='T'?r.T:area==='C'?r.C:'Trabalhista: '+r.T+' · Cível: '+r.C;
-const agHTML=g=>{if(g[4]&&area!=='todas'&&g[4]!==area)return '';const ty=g[0]==='AUDIÊNCIA'?'aud':g[0]==='NENHUMA'?'none':'';const only=g[4]&&area==='todas'?(g[4]==='T'?' (só trabalhista)':' (só cível)'):'';return `<div class="ag"><span class="ty ${ty}">${g[0]}</span><div class="tt">${g[1]}${only}</div><div class="kv">Campo Data: <b>${g[2]}</b></div><div class="kv">Agendar para: <b>${resp(g[3])}</b></div>${exRev(g)}</div>`};
+const agHTML=g=>{if(g[4]&&area!=='todas'&&g[4]!==area)return '';const ty=g[0]==='AUDIÊNCIA'?'aud':g[0]==='NENHUMA'?'none':'';const only=g[4]&&area==='todas'?(g[4]==='T'?' (só trabalhista)':' (só cível)'):'';return `<div class="ag"><span class="ty ${ty}">${g[0]}</span><div class="tt">${tit(g[1])}${only}</div><div class="kv">Campo Data: <b>${g[2]}</b></div><div class="kv">Agendar para: <b>${resp(g[3])}</b></div>${exRev(g)}</div>`};
 const EXR={
  'Gerente Jurídico':['Advogado Trabalhista, ou quem o Gerente Jurídico delegar','Gerente Jurídico'],
  'Advogado Cível':['Advogado Cível','Advogado Híbrido (se o Híbrido executar, revisa o Advogado Cível)'],
@@ -559,13 +640,13 @@ const exRev=(g)=>{if(g[0]!=='PRAZO')return '';const r=g[3];const um=s=>EXR[s];
   if(area==='T')return t?`<div class="kv">Executa: <b>${t[0]}</b></div><div class="kv">Revisa: <b>${t[1]}</b></div>`:'';
   if(area==='C')return c?`<div class="kv">Executa: <b>${c[0]}</b></div><div class="kv">Revisa: <b>${c[1]}</b></div>`:'';
   return `<div class="kv">Executa: <b>${t?'Trabalhista: '+t[0]:''}${t&&c?' · ':''}${c?'Cível: '+c[0]:''}</b></div><div class="kv">Revisa: <b>${t?'Trabalhista: '+t[1]:''}${t&&c?' · ':''}${c?'Cível: '+c[1]:''}</b></div>`};
-const lbl=a=>a==='TC'?'Trabalhista e cível':a==='T'?'Trabalhista':'Cível';
-const card=c=>`<article class="c${sel===c.k?' hit':''}" id="c-${c.k.replace('.','-')}"><div class="ch"><span class="code">${c.k}</span><h3>${c.t}</h3><span class="areas">${lbl(c.a)}</span></div><p class="id"><b>Como identificar.</b> ${c.id}</p>${c.ag.length?c.ag.map(agHTML).join(''):'<div class="ag"><span class="ty none">NENHUMA</span><div class="tt">Sem agenda</div></div>'}<div class="at">${c.at}</div></article>`;
+const lbl=a=>area==='T'?'Trabalhista':area==='C'?'Cível':a==='TC'?'Trabalhista e cível':a==='T'?'Trabalhista':'Cível';
+const card=c=>`<article class="c${sel===c.k?' hit':''}" id="c-${c.k.replace('.','-')}"><div class="ch"><span class="code">${c.k}</span><h3>${pk(c,'t')}</h3><span class="areas">${lbl(c.a)}</span></div><p class="id"><b>Como identificar.</b> ${pk(c,'id')}</p>${c.ag.length?c.ag.map(agHTML).join(''):'<div class="ag"><span class="ty none">NENHUMA</span><div class="tt">Sem agenda</div></div>'}<div class="at">${pk(c,'at')}</div></article>`;
 const abertas=new Set(),areasFechadas=new Set();
 function renderMap(){
   const z=[['T','Área trabalhista'],['C','Área cível']].map(([ar,nm])=>{
     const fz=FASES.map((f,i)=>{const cs=C.filter(c=>c.f===i&&c.a.includes(ar));const vis=cs.filter(match).length;const key=ar+i;const temSel=sel&&selA===ar&&cs.some(c=>c.k===sel);const ab=q?vis>0:(abertas.has(key)||temSel);
-      return `<details class="zone z${i+1}" data-f="${key}"${ab?' open':''}><summary><span>${f[0]}</span><small>${vis}</small></summary><div class="track">${cs.map(c=>`<button class="st${match(c)?'':' off'}${sel===c.k&&selA===ar?' on':''}" data-k="${c.k}" data-a="${ar}"><b>${c.k}</b><span>${c.t}</span></button>`).join('')}</div></details>`}).join('');
+      return `<details class="zone z${i+1}" data-f="${key}"${ab?' open':''}><summary><span>${f[0]}</span><small>${vis}</small></summary><div class="track">${cs.map(c=>`<button class="st${match(c)?'':' off'}${sel===c.k&&selA===ar?' on':''}" data-k="${c.k}" data-a="${ar}"><b>${c.k}</b><span>${pk(c,'t',ar)}</span></button>`).join('')}</div></details>`}).join('');
     const tot=C.filter(c=>c.f<FASES.length&&c.a.includes(ar)&&match(c)).length;
     const ab=q?tot>0:!areasFechadas.has(ar);
     return `<details class="area" data-ar="${ar}"${ab?' open':''}><summary><span>${nm}</span><small>${tot}</small></summary><div class="fases">${fz}</div></details>`}).join('');
