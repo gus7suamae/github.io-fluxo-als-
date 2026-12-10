@@ -64,6 +64,13 @@ body{padding-left:300px}
 .sb .zone>summary::after{content:"▸";font-size:13px;transition:transform .15s}
 .sb .zone[open]>summary::after{transform:rotate(90deg)}
 .sb .zone>summary small{margin:0 0 0 auto;font-weight:600;font-size:12px;color:var(--mut)}
+.sb .area{border:0;margin:0}
+.sb .area>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:8px 2px 6px;border-bottom:2px solid var(--ink);min-height:40px}
+.sb .area>summary::-webkit-details-marker{display:none}
+.sb .area>summary::after{content:"▾";margin-left:6px;font-size:13px;transition:transform .15s}
+.sb .area:not([open])>summary::after{transform:rotate(-90deg)}
+.sb .area>summary small{margin-left:auto;font-weight:600;font-size:12px;color:var(--mut);letter-spacing:0}
+.sb .area .fases{display:flex;flex-direction:column;gap:8px;padding-top:8px}
 .sb .z1>summary{background:var(--f1)}.sb .z2>summary{background:var(--f2)}.sb .z3>summary{background:var(--f3)}.sb .z4>summary{background:var(--f4)}
 .sb .zone .track{padding:8px 8px 10px 30px}
 .sb .zone .track::before{left:16px}
@@ -511,7 +518,7 @@ const PPL=[
  ['Rui','Contador externo','Liquidação e subsídios de cálculos, só no trabalhista.'],
  ['Ellen','Assistente técnica pericial (externa)','Não recebe agenda: é acionada por e-mail pela estagiária.']
 ];
-let area='todas',q='',sel='';
+let area='todas',q='',sel='',selA='';
 const $=s=>document.querySelector(s);
 const fits=c=>area==='todas'||c.a.includes(area);
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -532,9 +539,14 @@ const exRev=(g)=>{if(g[0]!=='PRAZO')return '';const r=g[3];const um=s=>EXR[s];
   return `<div class="kv">Executa: <b>${t?'Trabalhista: '+t[0]:''}${t&&c?' · ':''}${c?'Cível: '+c[0]:''}</b></div><div class="kv">Revisa: <b>${t?'Trabalhista: '+t[1]:''}${t&&c?' · ':''}${c?'Cível: '+c[1]:''}</b></div>`};
 const lbl=a=>a==='TC'?'Trabalhista e cível':a==='T'?'Trabalhista':'Cível';
 const card=c=>`<article class="c${sel===c.k?' hit':''}" id="c-${c.k.replace('.','-')}"><div class="ch"><span class="code">${c.k}</span><h3>${c.t}</h3><span class="areas">${lbl(c.a)}</span></div><p class="id"><b>Como identificar.</b> ${c.id}</p>${c.ag.length?c.ag.map(agHTML).join(''):'<div class="ag"><span class="ty none">NENHUMA</span><div class="tt">Sem agenda</div></div>'}<div class="at">${c.at}</div></article>`;
-const abertas=new Set();
+const abertas=new Set(),areasFechadas=new Set();
 function renderMap(){
-  const z=FASES.map((f,i)=>{const cs=C.filter(c=>c.f===i);const vis=cs.filter(c=>fits(c)&&match(c)).length;const ab=q?vis>0:(abertas.has(i)||cs.some(c=>c.k===sel));return `<details class="zone z${i+1}" data-f="${i}"${ab?' open':''}><summary><span>${f[0]}</span><small>${vis}</small></summary><div class="track">${cs.map(c=>`<button class="st${fits(c)&&match(c)?'':' off'}${sel===c.k?' on':''}" data-k="${c.k}"><b>${c.k}</b><span>${c.t}</span></button>`).join('')}</div></details>`}).join('');
+  const z=[['T','Área trabalhista'],['C','Área cível']].map(([ar,nm])=>{
+    const fz=FASES.map((f,i)=>{const cs=C.filter(c=>c.f===i&&c.a.includes(ar));const vis=cs.filter(match).length;const key=ar+i;const temSel=sel&&selA===ar&&cs.some(c=>c.k===sel);const ab=q?vis>0:(abertas.has(key)||temSel);
+      return `<details class="zone z${i+1}" data-f="${key}"${ab?' open':''}><summary><span>${f[0]}</span><small>${vis}</small></summary><div class="track">${cs.map(c=>`<button class="st${match(c)?'':' off'}${sel===c.k&&selA===ar?' on':''}" data-k="${c.k}" data-a="${ar}"><b>${c.k}</b><span>${c.t}</span></button>`).join('')}</div></details>`}).join('');
+    const tot=C.filter(c=>c.f<FASES.length&&c.a.includes(ar)&&match(c)).length;
+    const ab=q?tot>0:!areasFechadas.has(ar);
+    return `<details class="area" data-ar="${ar}"${ab?' open':''}><summary><span>${nm}</span><small>${tot}</small></summary><div class="fases">${fz}</div></details>`}).join('');
   $('#map').innerHTML=z;
 }
 function renderList(){
@@ -546,10 +558,11 @@ function renderList(){
 function render(){renderMap();renderList()}
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{area=b.dataset.a;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
-$('#map').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-f]')||q)return;const i=+d.dataset.f;if(d.open)abertas.add(i);else abertas.delete(i)},true);
+$('#map').addEventListener('click',e=>{const s=e.target.closest('summary');if(!s||q)return;const d=s.parentElement;const vai=!d.open;if(d.dataset.ar){if(vai)areasFechadas.delete(d.dataset.ar);else areasFechadas.add(d.dataset.ar)}else if(d.dataset.f){if(vai)abertas.add(d.dataset.f);else abertas.delete(d.dataset.f)}});
+const marcaArea=()=>document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.a===area)));
 document.addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;e.preventDefault();const i=$('#q');i.focus();i.select()});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';q='';render();return}if(e.key!=='Enter')return;const c=C.find(x=>fits(x)&&match(x));if(!c)return;const el=document.getElementById('c-'+c.k.replace('.','-'));if(el)el.scrollIntoView({block:'start'})});
-const irCartao=e=>{const b=e.target.closest('.st');if(!b)return;sel=b.dataset.k;q='';$('#q').value='';const c=C.find(x=>x.k===sel);if(!fits(c)){area='todas';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.a==='todas')))}render();const el=document.getElementById('c-'+sel.replace('.','-'));if(el)el.scrollIntoView({block:'start'});try{history.replaceState(null,'','#c-'+sel.replace('.','-'))}catch(_){}};
+const irCartao=e=>{const b=e.target.closest('.st');if(!b)return;sel=b.dataset.k;q='';$('#q').value='';const c=C.find(x=>x.k===sel);if(b.dataset.a){area=b.dataset.a;selA=area;marcaArea()}else if(!fits(c)){area='todas';marcaArea()}render();const el=document.getElementById('c-'+sel.replace('.','-'));if(el)el.scrollIntoView({block:'start'});try{history.replaceState(null,'','#c-'+sel.replace('.','-')+(b.dataset.a?'-'+b.dataset.a:''))}catch(_){}};
 $('#map').addEventListener('click',irCartao);$('#bal').addEventListener('click',irCartao);
 $('#ppl').innerHTML=PPL.map(p=>`<tr><td data-l="Quem"><b>${p[0]}</b></td><td data-l="Função">${p[1]}</td><td data-l="Recebe">${p[2]}</td></tr>`).join('');
 /* calculadora */
@@ -574,7 +587,7 @@ function calc(){
 }
 ['cf','cp','cd'].forEach(i=>$('#'+i).addEventListener('input',calc));
 $('#cc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#ct').textContent);$('#cm').textContent='Título copiado.'}catch(_){$('#cm').textContent='Não foi possível copiar: selecione o título e copie.'}});
-const h=location.hash.match(/^#c-(\w)-(\d)$/);if(h){sel=h[1]+'.'+h[2]}
+const h=location.hash.match(/^#c-(\w)-(\d)(?:-(T|C))?$/);if(h){sel=h[1]+'.'+h[2];const cc=C.find(x=>x.k===sel);if(h[3]){area=h[3];selA=h[3];marcaArea()}else if(cc){selA=cc.a==='C'?'C':'T'}}
 render();calc();
 if(sel){const el=document.getElementById('c-'+sel.replace('.','-'));if(el)el.scrollIntoView({block:'start'})}
 }
