@@ -73,6 +73,10 @@ a:focus-visible{outline:3px solid var(--route);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:14px;line-height:1.25}
 .chip b{font-weight:800;margin-right:6px;font-variant-numeric:tabular-nums}
+a.chip{color:inherit;text-decoration:none;display:inline-block}
+a.chip:hover{outline:2px solid var(--route);outline-offset:1px}
+.fx.pisca{animation:pisca 1.4s}
+@keyframes pisca{0%,60%{box-shadow:0 0 0 4px var(--route)}100%{box-shadow:0 0 0 0 transparent}}
 .end::before{background:var(--route)}
 .side{position:sticky;top:16px;display:grid;gap:10px}
 .side h2{font-size:19px;font-weight:800;margin:0}
@@ -156,7 +160,7 @@ a:focus-visible{outline:3px solid var(--route);outline-offset:2px}
     </div>
     <section id="arvore-v" hidden>
       <p class="lede" id="arv-lede"></p>
-      <div class="qq"><b>Em qualquer ponto:</b> <span class="chip"><b>3.1</b>Interlocutória: CIÊNCIA E PROVIDÊNCIA</span> <span class="chip"><b>2.7</b>Manifeste-se: MANIFESTAÇÃO</span> <span class="chip"><b>3.7</b>Recurso da outra parte: CONTRARRAZÕES</span> <span class="chip cor"><b>C.1</b>Nada serve: CIÊNCIA E PROVIDÊNCIA - URGENTE</span> <span class="chip roxo" id="chip-e1"><b>E.1</b>Etiqueta roxa: só CIÊNCIA E PROVIDÊNCIA para a Dra. Juliana</span></div>
+      <div class="qq"><b>Em qualquer ponto:</b> <a class="chip" data-k="3.1" target="_blank" rel="noopener"><b>3.1</b>Interlocutória: CIÊNCIA E PROVIDÊNCIA</a> <a class="chip" data-k="2.7" target="_blank" rel="noopener"><b>2.7</b>Manifeste-se: MANIFESTAÇÃO</a> <a class="chip" data-k="3.7" target="_blank" rel="noopener"><b>3.7</b>Recurso da outra parte: CONTRARRAZÕES</a> <a class="chip cor" data-k="C.1" target="_blank" rel="noopener"><b>C.1</b>Nada serve: CIÊNCIA E PROVIDÊNCIA - URGENTE</a> <a class="chip roxo" id="chip-e1" data-k="E.1" target="_blank" rel="noopener"><b>E.1</b>Etiqueta roxa: só CIÊNCIA E PROVIDÊNCIA para a Dra. Juliana</a></div>
       <div class="leg2"><span><i class="k-s"></i>Etapa</span><span><i class="k-q"></i>Pergunta</span><span><i class="k-o"></i>Resposta e agenda</span><span><i class="k-g"></i>Para onde segue</span></div>
       <div id="arvores"></div>
     </section>
@@ -212,6 +216,7 @@ const F=[
 const FLUXO_URL=/claude\.(ai|site)|claudeusercontent/.test(location.hostname)?'https://claude.ai/artifact/P54sLttzmPFikLK4A6WtTm':'fluxo.html';
 const cartaoURL=k=>FLUXO_URL+'#c-'+k.replace('.','-');
 const leaf=(x,c)=>`<a class="lf ${c}" href="${cartaoURL(x[0])}" target="_blank" rel="noopener" title="Abrir o cartão ${x[0]} numa nova guia"><b>${x[0]}</b><span class="n">${x[1]}</span><span class="a">${x[2]}</span></a>`;
+document.querySelectorAll('a.chip[data-k]').forEach(a=>{a.href=cartaoURL(a.dataset.k);a.title='Abrir o cartão '+a.dataset.k+' numa nova guia'});
 const g=document.getElementById('grid');
 g.innerHTML=F.map((f,i)=>`<div class="ph ${f.c} h${i+1}" id="ph${i}">${f.t}<small>${f.s}</small></div><div class="leaves l${i+1}" id="lv${i}">${f.l.map(x=>leaf(x,f.c)).join('')}</div>`).join('')+
  `<div class="center"><div class="core" id="core">PROCESSO<small>publicação chegou: etiqueta, teor, cartão, agendas, concluir</small></div></div>`+
@@ -360,7 +365,7 @@ C:[
       ])])])
    ])])},
  {n:'Execução',f:'p4',r:
-  s('CUMPRIMENTO DE SENTENÇA','4.2','MANIFES CÁLCULOS (Elisangela)',[
+  s('CUMPRIMENTO DE SENTENÇA','4.2','MANIFES CÁLCULOS (Advogado Cível ou Híbrido)',[
    q('O QUE O DEVEDOR FEZ?',[
     o('Impugnou','4.3','RESPOSTA IMPUGNAÇÃO AO CUMPRIMENTO',[
      o('Decisão da impugnação','3.1','CIÊNCIA E PROVIDÊNCIA',[g('Volta a aguardar pagamento')])]),
@@ -395,7 +400,20 @@ function por(n,x,y){
   for(const c of n.c){por(c,cx,y+n.h+GY);cx+=c.w+GX}
 }
 function fundo(n){return Math.max(n.top+n.h,...n.c.map(fundo))}
-function desenhar(n){
+const nz=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let ATUAL=[];
+function titulosS(n,acc=[]){if(n.y!=='g')acc.push(n.t+' '+(n.a||''));n.c.forEach(c=>titulosS(c,acc));return acc}
+function primeiroCod(n){for(const c of n.c){if(c.k&&/^(\d\.\d|C\.1|E\.1)$/.test(c.k))return c.k;const x=primeiroCod(c);if(x)return x}return ''}
+function destino(t){
+  const k=nz(t).replace(/^(segue para|volta|vai para|ir para)\s+/,'').replace(/^(a|ao|aos|o|as|os|à|às|para)\s+/,'').split(',')[0].trim();
+  const tenta=w=>{let f=ATUAL.find(x=>nz(x.n).includes(w));if(f)return f.id;f=ATUAL.find(x=>x.ss.some(s=>nz(s).includes(w)));return f?f.id:''};
+  let r=tenta(k);if(r)return r;
+  const AL={pagamento:['pagto','pagou','pago'],aguardar:['aguard']};
+  const ws=nz(t).split(/[\s,]+/).filter(w=>w.length>=5).reverse();
+  for(const w of ws){for(const x of [w.replace(/s$/,'')].concat(AL[w]||[])){r=tenta(x);if(r)return r}}
+  return /pag|calcul|execu|penhora|alvar/.test(nz(t))?(ATUAL.find(x=>/execu/.test(nz(x.n)))||{}).id||'':'';
+}
+function desenhar(n,herd){
   let s='';
   const mx=n.x+NW/2,by=n.top+n.h;
   if(n.c.length){
@@ -404,29 +422,36 @@ function desenhar(n){
     for(const c of n.c){const cx=c.x+NW/2;s+=`<path class="ln" d="M${mx} ${my} H${cx} V${c.top-3}" marker-end="url(#seta)"/>`}
   }
   const r=n.y==='o'?14:n.y==='q'?4:8;
-  const lk=n.k&&/^(\d\.\d|C\.1|E\.1)$/.test(n.k);
-  if(lk)s+=`<a class="lk" href="${cartaoURL(n.k)}" target="_blank" rel="noopener"><title>Abrir o cartão ${n.k} numa nova guia</title>`;
+  const proprio=n.k&&/^(\d\.\d|C\.1|E\.1)$/.test(n.k)?n.k:'';
+  const cod=proprio||herd||'';
+  const ir=n.y==='g'?destino(n.t):'';
+  const kl=n.y==='g'?'':(cod||(n.y==='s'?primeiroCod(n):''));
+  const lk=!!(ir||kl);
+  if(ir)s+=`<a class="lk ir" href="#" data-ir="${ir}"><title>Ir para: ${esc(n.t)}</title>`;
+  else if(kl)s+=`<a class="lk" href="${cartaoURL(kl)}" target="_blank" rel="noopener"><title>Abrir o cartão ${kl} numa nova guia</title>`;
   s+=`<rect class="nd-${n.y}" x="${n.x}" y="${n.top}" width="${NW}" height="${n.h}" rx="${r}"/>`;
   let ty=n.top+PAD+11;
   n.l1.forEach((l,i)=>{s+=`<text class="t1 tx-${n.y}" x="${mx}" y="${ty}" text-anchor="middle">${esc(l)}</text>`;ty+=LH});
   if(n.l2.length)ty+=3;
   n.l2.forEach(l=>{s+=`<text class="t2 tx2-${n.y}" x="${mx}" y="${ty-1}" text-anchor="middle">${esc(l)}</text>`;ty+=LH2});
   if(lk)s+='</a>';
-  return s+n.c.map(desenhar).join('');
+  return s+n.c.map(c=>desenhar(c,cod)).join('');
 }
 function arvoreSvg(fase,id){
   const r=fase.r;medir(r);por(r,10,8);
   const W=r.w+20,H=fundo(r)+12;
-  return `<figure class="fx ${fase.f}"><figcaption>${fase.n}</figcaption><div class="sc"><svg role="img" aria-label="${esc(fase.n)}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><marker id="seta${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>${desenhar(r).replace(/url\(#seta\)/g,`url(#seta${id})`)}</svg></div></figure>`;
+  return `<figure class="fx ${fase.f}" id="fig-${id}"><figcaption>${fase.n}</figcaption><div class="sc"><svg role="img" aria-label="${esc(fase.n)}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><marker id="seta${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>${desenhar(r).replace(/url\(#seta\)/g,`url(#seta${id})`)}</svg></div></figure>`;
 }
 function montarArvores(area,alvo){
+  ATUAL=ARV[area].map((f,i)=>({id:'fig-'+area+i,n:f.n,ss:titulosS(f.r)}));
   alvo.innerHTML=ARV[area].map((f,i)=>arvoreSvg(f,area+i)).join('');
+  if(!alvo.dataset.ok){alvo.dataset.ok='1';alvo.addEventListener('click',e=>{const a=e.target.closest('a.ir');if(!a)return;e.preventDefault();const f=document.getElementById(a.getAttribute('data-ir'));if(!f)return;f.scrollIntoView({behavior:'smooth',block:'start'});f.classList.remove('pisca');void f.offsetWidth;f.classList.add('pisca')})}
 }
 
 return {ARV,montarArvores};})();
 
 const LEDE={T:'Trabalhista, do lado do reclamante. Cada etapa abre as opções do que pode acontecer; cada opção traz o cartão e a agenda, e desce até o próximo passo. Quadro tracejado: para onde o processo segue.',C:'Cível, do lado do autor. Cada etapa abre as opções do que pode acontecer; cada opção traz o cartão e a agenda, e desce até o próximo passo. Quadro tracejado: para onde o processo segue. No juizado não cabe AI.'};
-const TIT={mapa:'O fluxo de publicações num mapa só',T:'Fluxograma trabalhista',C:'Fluxograma cível'};
+const TIT={mapa:'O fluxo de publicações num mapa só',T:'Mapa trabalhista',C:'Mapa cível'};
 const feito={};
 function rota(){
   const hs=location.hash;const v=hs==='#trabalhista'?'T':(hs==='#civel'||hs==='#sequencia')?'C':'mapa';

@@ -94,7 +94,7 @@ button.mini{min-height:32px;padding:0 12px;font-size:13px;background:transparent
         <h2><span class="passo">4</span>Agendas para o Astrea</h2>
         <div id="saida"><p class="vazio">Escolha a data da publicação e o cartão.</p></div>
         <div class="acoes" id="acoes-saida" hidden><button id="copiar-tudo" type="button" class="sec">Copiar todas</button><span id="st-copia" class="nota" role="status" style="margin:auto 0"></span></div>
-        <p class="nota">Contagem só em dias úteis, sem sábados e domingos. Feriados, recesso e suspensões não entram na conta: o advogado responsável confere. Dúvida ou prazo curto: fale com o Gustavo.</p>
+        <p class="nota">Contagem só em dias úteis, sem sábados e domingos. Feriados, recesso e suspensões não entram na conta: o advogado responsável confere. Dúvida ou prazo curto: fale com o Gerente Jurídico.</p>
       </section>
     </div>
   </div>
@@ -127,14 +127,14 @@ const deIso = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return
 const deBR = s => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
 
 /* ---------- pessoas ---------- */
-const P = {G:'Gustavo Freire', M:'Dr. Mateus', Y:'Ygor Pinheiro', E:'Elisangela', R:'Rui (contador)', F:'Igor Marran (financeiro)', S:'Estagiária (Maria)', J:'Dra. Juliana Tchani', A:'André (sócio)'};
+const P = {G:'Gerente Jurídico', M:'Advogado Cível', Y:'Gerente Jurídico', E:'Advogado Cível ou Advogado Híbrido', H:'Advogado Híbrido', R:'Rui (contador)', F:'Financeiro', S:'Estagiária jurídica', J:'Dra. Juliana Tchani', A:'Sócio'};
 const adv = a => a === 'T' ? P.G : P.M;
 const exe = a => a === 'T' ? P.Y : P.E;
-/* regra de audiências: trabalhista una, inicial ou instrução online = Gustavo; presencial = André;
-   só conciliação online = Dr. Mateus; cível = Dr. Mateus */
+/* regra de audiências: trabalhista una, inicial ou instrução online = Gerente Jurídico; presencial = Sócio;
+   só conciliação online = Advogado Híbrido; cível = Advogado Híbrido */
 function respAud(a, tipo, modal){
-  if (a === 'C') return {r: P.M};
-  if (tipo === 'CONCILIAÇÃO') return modal === 'ONLINE' ? {r: P.M} : {r: P.A, alerta: 'Conciliação trabalhista presencial não tem regra no fluxo: ficou com o André. Confirme com o Gustavo.'};
+  if (a === 'C') return {r: P.H};
+  if (tipo === 'CONCILIAÇÃO') return modal === 'ONLINE' ? {r: P.H} : {r: P.A, alerta: 'Conciliação trabalhista presencial não tem regra no fluxo: ficou com o Sócio. Confirme com o Gerente Jurídico.'};
   return {r: modal === 'ONLINE' ? P.G : P.A};
 }
 
@@ -179,6 +179,12 @@ function extrair(t){
 /* ---------- cartões do fluxo ----------
    Cada cartão: k, título, áreas, palavras (regex sobre o texto sem acento), campos que pede
    e gerar(ctx) -> lista de agendas. */
+const EXR={
+ 'Gerente Jurídico':['Advogado Trabalhista, ou quem o Gerente Jurídico delegar','Gerente Jurídico'],
+ 'Advogado Cível':['Advogado Cível','Advogado Híbrido (se o Híbrido executar, revisa o Advogado Cível)'],
+ 'Advogado Cível ou Advogado Híbrido':['Advogado Cível ou Advogado Híbrido','o outro dos dois (revisão cruzada)'],
+ 'Advogado Híbrido':['Advogado Híbrido','Advogado Cível no cível; Gerente Jurídico no trabalhista']
+};
 const AG = (o) => Object.assign({tipo:'PRAZO', obs:''}, o);
 function pzft(ctx, sig, prazo, folga, resp, recursal, obs){
   const ft = mover(ctx.pub, prazo), pz = mover(ft, -folga);
@@ -209,7 +215,7 @@ const CARTOES = [
    return [pzft(c, 'EMENDA INICIAL', c.prazo, 2, adv(c.area)), simples('SOLICITAR DOCS AO CLIENTE PARA EMENDA', mover(c.pub, 1), 'dia útil seguinte à publicação', P.S, 'Só se a emenda depender de documento do cliente.')]; }},
  {k:'1.2', t:'Gratuidade negada', a:'TC', re:[/indefiro[^.]*gratuidade|gratuidade[^.]*indefer|recolh[a-z]* (as )?custas/], gerar(c){
    if (c.area === 'T') return [simples('ANALISAR INDEFERIMENTO DE GRATUIDADE', c.pub, 'dia da publicação', P.G, 'No trabalhista não se abre AI (Súmula 214 do TST).')];
-   if (c.jui) return [info('Juizado especial: não cabe agravo de instrumento. Não crie a agenda e fale com o Gustavo.')];
+   if (c.jui) return [info('Juizado especial: não cabe agravo de instrumento. Não crie a agenda e fale com o Gerente Jurídico.')];
    return [pzft(c, 'AI', 15, 5, P.M, true)]; }},
  {k:'1.3', t:'Gratuidade com pedido de documentos', a:'TC', re:[/hipossufic/, /comprov[a-z]* (a )?(renda|hipossuf|gratuidade)/, /declarac[a-z]* de (imposto|ir)/], campos:['prazo'], pp:{C:5, T:5}, gerar(c){
    const a = pzft(c, 'JUNTAR DOCS COMPLEMENTARES HIPO', c.prazo, 3, adv(c.area));
@@ -217,7 +223,7 @@ const CARTOES = [
    return [a, AG({titulo:'SOLICITAR AO CLIENTE OS DOCS PEDIDOS PELO JUIZ PZ ' + curta(pz) + '; FT ' + curta(ft), data: pz, pz, ft, porque:'PZ no dia útil seguinte; FT 1 dia útil antes do PZ do advogado', resp: P.S, curto: ft < pz})]; }},
  {k:'1.4', t:'Tutela de urgência negada', a:'TC', re:[/tutela[^.]*indefer|indefiro[^.]*(tutela|liminar)|liminar[^.]*indefer/], gerar(c){
    if (c.area === 'T') return [simples('AVALIAR MANDADO DE SEGURANÇA', c.pub, 'dia da publicação', P.G, 'Contra tutela negada antes da sentença cabe MS (Súmula 414, II, do TST).')];
-   if (c.jui) return [info('Juizado especial: não cabe agravo de instrumento. Não crie a agenda e fale com o Gustavo.')];
+   if (c.jui) return [info('Juizado especial: não cabe agravo de instrumento. Não crie a agenda e fale com o Gerente Jurídico.')];
    return [pzft(c, 'AI', 15, 5, P.M, true)]; }},
  {k:'1.5', t:'Despacho que designa audiência', a:'TC', re:[/designo|fica designada|design[a-z]* (a )?audiencia|incluido em pauta/], campos:['aud'], gerar(c){
    const l = [agAud(c)];
@@ -297,7 +303,7 @@ const CARTOES = [
  {k:'4.8', t:'Arquivamento ou extinção da execução', a:'TC', re:[/arquiv/, /extin[a-z]* (a )?execucao|extinta a execucao/], gerar(c){
    return [simples('CIÊNCIA ARQUIVAMENTO/EXTINÇÃO', mover(c.pub, 5), '5 dias úteis depois da publicação', P.S)]; }},
  {k:'C.1', t:'Nenhum cartão serve (coringa)', a:'TC', re:[], gerar(c){
-   return [simples('CIÊNCIA E PROVIDÊNCIA - URGENTE', c.pub, 'dia da publicação', adv(c.area), 'Na execução, o responsável é o Ygor (trabalhista) ou a Elisangela (cível).')]; }}
+   return [simples('CIÊNCIA E PROVIDÊNCIA - URGENTE', c.pub, 'dia da publicação', adv(c.area), 'Na execução, o responsável é o Gerente Jurídico (trabalhista) ou o Advogado Cível ou Advogado Híbrido (cível).')]; }}
 ];
 const ETIQUETA = c => [simples('CIÊNCIA E PROVIDÊNCIA', mover(c.pub, 1), 'dia útil seguinte à publicação', P.J, 'Etiqueta roxa: vence qualquer cartão.')];
 
@@ -395,13 +401,14 @@ function calcular(){
       const dataTxt = x.data ? longa(x.data) + ' (' + SEM[x.data.getDay()] + ')' + (x.hora ? ' às ' + x.hora : '') : 'a definir';
       const alertas = [];
       if (x.alerta) alertas.push(x.alerta);
-      if (x.curto) alertas.push('Prazo curto: as folgas do fluxo não cabem. Defina as datas com o Gustavo.');
-      else if (x.data && x.data < hoje && !(x.data.getTime() === pub.getTime())) alertas.push('Esta data já passou. Defina com o Gustavo.');
+      if (x.curto) alertas.push('Prazo curto: as folgas do fluxo não cabem. Defina as datas com o Gerente Jurídico.');
+      else if (x.data && x.data < hoje && !(x.data.getTime() === pub.getTime())) alertas.push('Esta data já passou. Defina com o Gerente Jurídico.');
       if (x.ft && noRecesso(pub, x.ft)) alertas.push('O prazo atravessa o recesso forense (20/12 a 20/01), em que os prazos ficam suspensos. A conta acima não desconta o recesso: o advogado confere o FT.');
       h += '<div class="ag' + (x.tipo === 'AUDIÊNCIA' ? ' aud' : '') + '"><div class="tp">' + x.tipo + '</div>' +
         '<div class="campo"><span class="k">Título</span><span class="v mono">' + esc(x.titulo) + '</span><button type="button" class="mini" data-cp="' + i + ':t">Copiar</button></div>' +
         '<div class="campo"><span class="k">Campo Data</span><span class="v">' + esc(dataTxt) + '<small>' + esc(x.porque || '') + '</small></span>' + (x.data ? '<button type="button" class="mini" data-cp="' + i + ':d">Copiar</button>' : '<span></span>') + '</div>' +
-        '<div class="campo"><span class="k">Responsável</span><span class="v">' + esc(x.resp) + '</span><span></span></div>' +
+        '<div class="campo"><span class="k">Agendar para</span><span class="v">' + esc(x.resp) + '</span><span></span></div>' +
+        (x.tipo === 'PRAZO' && EXR[x.resp] ? '<div class="campo"><span class="k">Executa</span><span class="v" style="font-weight:400">' + esc(EXR[x.resp][0]) + '</span><span></span></div><div class="campo"><span class="k">Revisa</span><span class="v" style="font-weight:400">' + esc(EXR[x.resp][1]) + '</span><span></span></div>' : '') +
         (x.obs ? '<div class="campo"><span class="k">Observações</span><span class="v" style="font-weight:400">' + esc(x.obs) + '</span><button type="button" class="mini" data-cp="' + i + ':o">Copiar</button></div>' : '') +
         alertas.map(a => '<div class="aviso">' + esc(a) + '</div>').join('') + '</div>';
     }
@@ -410,7 +417,7 @@ function calcular(){
   $('acoes-saida').hidden = !ultimas.length;
 }
 function textoTudo(){
-  return ultimas.map((x, i) => (i + 1) + '. ' + x.tipo + '\nTítulo: ' + x.titulo + '\nData: ' + (x.data ? longa(x.data) + (x.hora ? ' ' + x.hora : '') : 'a definir') + '\nResponsável: ' + x.resp + (x.obs ? '\nObservações: ' + x.obs : '')).join('\n\n');
+  return ultimas.map((x, i) => (i + 1) + '. ' + x.tipo + '\nTítulo: ' + x.titulo + '\nData: ' + (x.data ? longa(x.data) + (x.hora ? ' ' + x.hora : '') : 'a definir') + '\nAgendar para: ' + x.resp + (x.tipo === 'PRAZO' && EXR[x.resp] ? '\nExecuta: ' + EXR[x.resp][0] + '\nRevisa: ' + EXR[x.resp][1] : '') + (x.obs ? '\nObservações: ' + x.obs : '')).join('\n\n');
 }
 async function copiar(t){
   try { await navigator.clipboard.writeText(t); $('st-copia').textContent = 'Copiado.'; }
